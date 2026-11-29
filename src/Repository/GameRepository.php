@@ -49,6 +49,17 @@ class GameRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    /** Nombre de parties dont l'écran de jeu a donné signe de vie depuis $since (parties en train d'être jouées). */
+    public function countActiveSince(\DateTimeImmutable $since): int
+    {
+        return (int) $this->createQueryBuilder('g')
+            ->select('COUNT(g.id)')
+            ->andWhere('g.lastSeenAt >= :since')
+            ->setParameter('since', $since)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
     public function findOneByCode(string $code): ?Game
     {
         return $this->findOneBy(['code' => strtoupper(trim($code))]);

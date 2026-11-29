@@ -1,0 +1,18 @@
+framework:
+    rate_limiter:
+        # Tentatives de connexion au panel de mise à jour : 5 essais par quart d'heure et par adresse IP.
+        update_login:
+            policy: 'sliding_window'
+            limit: 5
+            interval: '15 minutes'
+
+when@test:
+    framework:
+        cache:
+            pools:
+                # En test : pool dédié (les tests remettent le compteur à zéro avant chaque scénario).
+                cache.update_login_test:
+                    adapter: cache.adapter.filesystem
+        rate_limiter:
+            update_login:
+                cache_pool: cache.update_login_test

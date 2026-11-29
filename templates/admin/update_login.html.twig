@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Connexion · Mise à jour{% endblock %}
+{% block header %}{% include 'admin/_layout_header.html.twig' %}{% endblock %}
+
+{% block content %}
+<section class="card upd-card upd-card--narrow">
+    <h1 class="card__title">🔧 Mise à jour du site</h1>
+    <p class="muted">Espace réservé à l'administrateur.</p>
+    {% if error %}<p class="upd-error" role="alert">{{ error }}</p>{% endif %}
+    <form method="post" action="{{ path('update_login') }}" class="upd-form" data-turbo="false">
+        <input type="hidden" name="_token" value="{{ csrf_token('update_login') }}">
+        <label class="setup__field">
+            <span>Mot de passe</span>
+            <input type="password" name="password" autocomplete="current-password" required autofocus>
+        </label>
+        <button type="submit" class="btn btn--gold btn--block btn--lg">Se connecter</button>
+    </form>
+</section>
+{% endblock %}

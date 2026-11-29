@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mise à jour · Administration{% endblock %}
+{% block header %}{% include 'admin/_layout_header.html.twig' %}{% endblock %}
+
+{% block content %}
+<section class="card upd-card">
+    <h1 class="card__title">🔒 Panel de mise à jour désactivé</h1>
+    <p>Aucun mot de passe n'est défini sur ce serveur. Pour l'activer :</p>
+    <ol class="upd-steps">
+        <li>Sur le serveur, lance <code>php bin/console app:update:password</code>.</li>
+        <li>Colle la ligne obtenue dans le fichier <code>.env.local</code> (jamais dans <code>.env</code>, qui est publié sur GitHub).</li>
+        <li>Vide le cache : <code>php bin/console cache:clear</code>, puis recharge cette page.</li>
+    </ol>
+</section>
+{% endblock %}

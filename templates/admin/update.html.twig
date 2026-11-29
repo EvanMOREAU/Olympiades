@@ -1,0 +1,61 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mise à jour · Administration{% endblock %}
+{% block header %}{% include 'admin/_layout_header.html.twig' %}{% endblock %}
+
+{% block content %}
+<div class="upd" data-controller="updater"
+     data-updater-check-url-value="{{ path('update_check') }}"
+     data-updater-state-url-value="{{ path('update_state') }}"
+     data-updater-launch-url-value="{{ path('update_launch') }}"
+     data-updater-csrf-value="{{ csrf_token('update') }}"
+     data-updater-running-value="{{ run.state == 'running' ? 'true' : 'false' }}"
+     data-updater-initial-value="{{ {status: status, active_games: active_games}|json_encode|e('html_attr') }}">
+
+    <section class="card upd-card">
+        <header class="upd-head">
+            <h1 class="card__title">🔧 Mise à jour du site</h1>
+            <form method="post" action="{{ path('update_logout') }}" data-turbo="false">
+                <input type="hidden" name="_token" value="{{ csrf_token('update') }}">
+                <button type="submit" class="btn btn--small btn--ghost">Se déconnecter</button>
+            </form>
+        </header>
+
+        <dl class="upd-facts">
+            <div><dt>Dépôt</dt><dd data-updater-target="repo"></dd></div>
+            <div><dt>Version installée</dt><dd data-updater-target="current"></dd></div>
+            <div><dt>Dernière version sur GitHub</dt><dd data-updater-target="remote"></dd></div>
+        </dl>
+
+        <div class="upd-alerts" data-updater-target="alerts"></div>
+
+        <div class="upd-news" data-updater-target="news" hidden>
+            <h2 class="upd-h2">Nouveautés disponibles</h2>
+            <ul data-updater-target="commits"></ul>
+        </div>
+
+        <label class="upd-confirm" data-updater-target="confirmBox" hidden>
+            <input type="checkbox" data-updater-target="confirm" data-action="updater#confirmChanged">
+            <span data-updater-target="confirmText"></span>
+        </label>
+
+        <div class="upd-actions">
+            <button type="button" class="btn btn--lg" data-action="updater#check" data-updater-target="checkButton">🔄 Vérifier les mises à jour</button>
+            <button type="button" class="btn btn--gold btn--lg" data-action="updater#launch" data-updater-target="launchButton" disabled>⬇️ Mettre à jour maintenant</button>
+        </div>
+        <p class="muted small" data-updater-target="info"></p>
+    </section>
+
+    <section class="card upd-card" data-updater-target="progress" {{ run.state == 'idle' ? 'hidden' : '' }}>
+        <h2 class="upd-h2">Dernière mise à jour</h2>
+        <p class="upd-result" data-updater-target="result"></p>
+        <ol class="upd-run" data-updater-target="steps"></ol>
+        <details class="upd-log" data-updater-target="logBox" open>
+            <summary>Journal détaillé</summary>
+            <pre data-updater-target="log">{{ log }}</pre>
+        </details>
+    </section>
+
+    <div class="toast" data-updater-target="toast" role="status" aria-live="polite" hidden></div>
+</div>
+{% endblock %}
