@@ -8,6 +8,14 @@ import { extensionFor, micProblem, openRecorder } from '../dubbing.js';
 export default class extends Controller {
     static values = { url: String, name: String, team: String };
 
+    /** La scène d'aperçu reste muette : la voix du joueur remplace le son d'origine. */
+    connect() {
+        this.element.querySelectorAll('video').forEach((video) => {
+            video.muted = true;
+            video.addEventListener('volumechange', () => { video.muted = true; });
+        });
+    }
+
     /** « Enregistrer mon doublage » / « Refaire ». */
     async record() {
         const problem = micProblem();

@@ -48,8 +48,8 @@ export function openStage(run) {
         big: (text) => ($('big').textContent = text),
         recording: (on) => ($('rec').hidden = !on),
         setVideo: (src) => {
-            // « #t=0.1 » : le téléphone affiche déjà une image de la scène au lieu d'un écran noir.
-            if (!stage.video.getAttribute('src')?.startsWith(src)) stage.video.src = `${src}#t=0.1`;
+            // « #t=1 » : le téléphone affiche déjà une vraie image de la scène (la toute première est souvent noire).
+            if (!stage.video.getAttribute('src')?.startsWith(src)) stage.video.src = `${src}#t=1`;
             $('card').hidden = true;
         },
         reset: () => {
@@ -111,6 +111,7 @@ export function openStage(run) {
     document.addEventListener('keydown', onKey);
     root.addEventListener('dub:close', () => stage.close());
     root.querySelector('.dub-overlay__x').addEventListener('click', () => stage.close());
+    stage.video.addEventListener('volumechange', () => { stage.video.muted = true; });
     stage.video.addEventListener('error', () => stage.say('⚠️ Impossible de lire la scène (vidéo introuvable ou format non géré par ce téléphone).'));
 
     Promise.resolve(run(stage)).catch((e) => {
@@ -205,7 +206,7 @@ export function openRecorder({ title, video, send, done }) {
 
         const ready = () => {
             stage.reset();
-            stage.say('Regarde la scène autant de fois que tu veux (avec son son d\'origine), puis lance l\'enregistrement : elle redémarre en muet 3 secondes plus tard et tu parles par-dessus.');
+            stage.say('Regarde la scène (sans le son) autant de fois que tu veux pour trouver des idées, puis lance l\'enregistrement : elle redémarre 3 secondes plus tard et tu parles par-dessus.');
             stage.actions([
                 { label: '▶ Revoir la scène', run: () => preview() },
                 { label: '🎬 Lancer l\'enregistrement', primary: true, run: () => start() },
@@ -213,20 +214,16 @@ export function openRecorder({ title, video, send, done }) {
             ]);
         };
 
-        // Aperçu libre avant d'enregistrer : la scène avec son son d'origine (pas d'enregistrement en cours).
+        // Aperçu libre avant d'enregistrer : la scène, toujours sans le son d'origine (ta voix le remplace).
         const preview = async () => {
             const v = stage.video;
             if (!v.paused) {
                 v.pause();
                 return;
             }
-            v.muted = false;
+            v.muted = true;
             v.currentTime = 0;
-            v.onended = () => { v.onended = null; };
-            await v.play().catch(() => {
-                v.muted = true;
-                return v.play().catch(() => stage.say('⚠️ Impossible de lancer la scène sur ce téléphone.'));
-            });
+            await v.play().catch(() => stage.say('⚠️ Impossible de lancer la scène sur ce téléphone.'));
         };
 
         const start = async () => {
