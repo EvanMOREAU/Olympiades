@@ -19,7 +19,16 @@ final class Version20261123003037 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        // this up() migration is auto-generated, please modify it to your needs
+        // Cette migration recopie les colonnes max_players et last_seen_at, que les migrations 20261123090000 et
+        // 20261123110000 (plus tardives dans l'ordre) ajoutent. Sur une base neuve elles n'existent pas encore :
+        // on les crée ici, et ces deux migrations se désactivent quand la colonne est déjà là.
+        $game = $schema->getTable('game');
+        if (!$game->hasColumn('max_players')) {
+            $this->addSql('ALTER TABLE game ADD COLUMN max_players INTEGER DEFAULT 20 NOT NULL');
+        }
+        if (!$game->hasColumn('last_seen_at')) {
+            $this->addSql('ALTER TABLE game ADD COLUMN last_seen_at DATETIME DEFAULT \'1970-01-01 00:00:00\' NOT NULL');
+        }
         $this->addSql('CREATE TEMPORARY TABLE __temp__game AS SELECT id, code, name, admin_token, status, created_at, naming_notes, program_mode, program, max_players, last_seen_at FROM game');
         $this->addSql('DROP TABLE game');
         $this->addSql('CREATE TABLE game (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, code VARCHAR(8) NOT NULL, name VARCHAR(80) NOT NULL, admin_token VARCHAR(64) NOT NULL, status VARCHAR(20) NOT NULL, created_at DATETIME NOT NULL, naming_notes CLOB NOT NULL, program_mode VARCHAR(10) NOT NULL, program CLOB NOT NULL, max_players INTEGER DEFAULT 20 NOT NULL, last_seen_at DATETIME DEFAULT \'1970-01-01 00:00:00\' NOT NULL, version INTEGER DEFAULT 0 NOT NULL)');

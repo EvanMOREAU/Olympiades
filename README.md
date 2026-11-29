@@ -35,6 +35,25 @@ Si la session de l'admin est perdue : `/partie/CODE/ecran?cle=<adminToken>` (jet
 - Catalogue des épreuves : données dans `config/minigames.php`, logique d'accès dans `src/Enum/MiniGame.php`
 - Parties abandonnées : purgées après 3 min sans hôte (avant le départ) ou 6 h (partie démarrée)
 
+## Mise à jour depuis GitHub (panel admin)
+
+Page : `/admin/mise-a-jour`, protégée par mot de passe. Elle compare le site au dépôt
+<https://github.com/EvanMOREAU/Olympiades.git> (branche `main`) et applique les nouveautés en un clic :
+`git` (fast-forward uniquement), `composer install`, `importmap:install`, migrations, compilation des assets (prod), vidage du cache.
+Le site passe en maintenance (503) pendant l'opération, et revient au code précédent en cas d'échec.
+
+Mise en place sur le serveur :
+
+1. Le site doit être un **clone git** du dépôt (`git clone https://github.com/EvanMOREAU/Olympiades.git`), avec `git` et `composer` disponibles
+   (`COMPOSER_BIN` pour indiquer un chemin particulier) et les droits d'écriture pour l'utilisateur du serveur web.
+2. Générer le mot de passe : `php bin/console app:update:password`, puis copier la ligne `UPDATE_ADMIN_PASSWORD_HASH='…'` dans `.env.local`.
+   Sans cette variable, le panel reste inaccessible.
+3. Optionnel : `UPDATE_REPOSITORY` et `UPDATE_BRANCH` pour changer la source.
+
+Garde-fous : mot de passe + jeton CSRF + limite de tentatives, confirmation demandée si des parties sont en cours,
+une seule mise à jour à la fois. Un fichier **suivi par git** modifié à la main sur le serveur bloque la mise à jour
+(les fichiers non suivis comme `.env.local` ne gênent pas). En ligne de commande : `php bin/console app:update`.
+
 ## Tests
 
 ```powershell
