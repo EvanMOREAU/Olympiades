@@ -232,6 +232,18 @@ class HostController extends AbstractController
         });
     }
 
+    /** Projection des doublages : l'écran enchaîne lui-même les passages (« next » avec « from »). */
+    #[Route('/partie/{code}/admin/doublage/projection/{op}', name: 'dub_show', methods: ['POST'], requirements: ['op' => 'start|next|prev|replay|stop'])]
+    public function dubbingShow(string $code, string $op, Request $request): JsonResponse
+    {
+        return $this->act($request, $code, function (Game $game) use ($op, $request) {
+            $round = $game->getCurrentRound() ?? throw new GameException('Aucune épreuve en cours.');
+            $from = $request->request->has('from') ? (int) $request->request->get('from') : null;
+
+            return $this->dubbing->show($round, $op, $from);
+        });
+    }
+
     /** Écoute d'un doublage enregistré (réservé à l'organisateur). */
     #[Route('/partie/{code}/ecran/doublage/{id}/audio', name: 'dub_audio', methods: ['GET'], requirements: ['id' => '\d+'])]
     public function dubbingAudio(string $code, int $id, Request $request): Response

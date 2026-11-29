@@ -86,7 +86,10 @@
         {% endif %}
 
         {# Doublage express : l'arbitre qui joue enregistre lui aussi sa voix sur son téléphone #}
-        {% if type.value == 'doublage_express' and round.status.value == 'playing' %}{% include 'player/_dubbing.html.twig' %}{% endif %}
+        {% if type.value == 'doublage_express' and round.status.value == 'playing' %}
+            {% include 'player/_dubbing.html.twig' %}
+            {% include 'player/_dubbing_show.html.twig' %}
+        {% endif %}
 
         {# Carte commune (calcul, situation…) : annoncée à tous, donc affichée aussi sur la TV #}
         {% if type.cardMode == 'all' %}

@@ -190,6 +190,54 @@ class DubbingManager
         return $list;
     }
 
+    /**
+     * Projection des doublages sur l'écran, pilotée depuis le téléphone d'un arbitre (et par l'écran lui-même
+     * pour enchaîner : « next » avec « from » = le passage qu'il vient de finir, ignoré si l'arbitre a déjà changé de passage).
+     * L'état {on, index, n} est dans Round::state['dub']['show'] ; « n » change à chaque ordre, l'écran réagit à ce changement.
+     */
+    public function show(Round $round, string $op, ?int $from = null): void
+    {
+        $this->assertDubbing($round);
+        $total = \count($this->playlist($round));
+        if ($total < 1) {
+            throw new GameException('Aucun doublage enregistré à projeter.');
+        }
+        $dub = $round->getDub();
+        $show = $dub['show'];
+        if ('start' !== $op && !$show['on']) {
+            throw new GameException('La projection n\'est pas lancée.');
+        }
+        if (null !== $from && $from !== $show['index']) {
+            return; // l'arbitre a déjà changé de passage : on ne fait rien
+        }
+        switch ($op) {
+            case 'start':
+                $show['on'] = true;
+                $show['index'] = 0;
+                break;
+            case 'next':
+                if ($show['index'] + 1 >= $total) {
+                    $show['on'] = false; // dernier passage terminé
+                } else {
+                    ++$show['index'];
+                }
+                break;
+            case 'prev':
+                $show['index'] = max(0, $show['index'] - 1);
+                break;
+            case 'replay':
+                break;
+            case 'stop':
+                $show['on'] = false;
+                break;
+            default:
+                throw new GameException('Action inconnue.');
+        }
+        ++$show['n'];
+        $dub['show'] = $show;
+        $this->save($round, $dub);
+    }
+
     /** Supprime les enregistrements d'une partie (appelé à sa fermeture). */
     public function purge(Game $game): void
     {
@@ -219,7 +267,7 @@ class DubbingManager
         }
     }
 
-    /** @param array{videos: array<int, string>, takes: array<int, array{file: string, mime: string, at: int}>} $dub */
+    /** @param array{videos: array<int, string>, takes: array<int, array{file: string, mime: string, at: int}>, show: array{on: bool, index: int, n: int}} $dub */
     private function deleteTake(Round $round, array $dub, Player $player): void
     {
         $take = $dub['takes'][$player->getId()] ?? null;
@@ -228,7 +276,7 @@ class DubbingManager
         }
     }
 
-    /** @param array{videos: array<int, string>, takes: array<int, array{file: string, mime: string, at: int}>} $dub */
+    /** @param array{videos: array<int, string>, takes: array<int, array{file: string, mime: string, at: int}>, show: array{on: bool, index: int, n: int}} $dub */
     private function save(Round $round, array $dub): void
     {
         $state = $round->getState();

@@ -1,0 +1,25 @@
+{# Projection des doublages sur l'écran, commandée par l'arbitre. Variables : round. #}
+{% set queue = dub_playlist(round) %}
+{% set show = round.dub.show %}
+<section class="dubshow">
+    <h3>🎞 Projection des doublages</h3>
+    {% if queue is empty %}
+        <p class="muted small">Aucun doublage enregistré pour l'instant : la projection sera possible dès qu'un joueur aura validé le sien.</p>
+    {% else %}
+        <p class="muted small">{{ queue|length }} doublage{{ queue|length > 1 ? 's' : '' }} prêt{{ queue|length > 1 ? 's' : '' }}. L'écran les passe un par un, équipe après équipe : la pub avec la voix enregistrée.</p>
+        {% if show.on %}
+            {% set cur = queue[show.index] ?? null %}
+            <p class="dubshow__now">▶ Passage {{ show.index + 1 }} / {{ queue|length }}{% if cur %} · {{ cur.emoji }} {{ cur.team }} — {{ cur.name }}{% endif %}</p>
+            <div class="ref-duo">
+                <button type="button" class="btn btn--block" data-action="referee#projection" data-referee-op-param="prev" {{ show.index == 0 ? 'disabled' : '' }}>⏮ Précédent</button>
+                <button type="button" class="btn btn--block btn--gold" data-action="referee#projection" data-referee-op-param="next">{{ show.index + 1 >= queue|length ? '🏁 Terminer' : 'Suivant ⏭' }}</button>
+            </div>
+            <div class="ref-duo">
+                <button type="button" class="btn btn--block" data-action="referee#projection" data-referee-op-param="replay">↺ Rejouer</button>
+                <button type="button" class="btn btn--block btn--ghost" data-action="referee#projection" data-referee-op-param="stop">⏹ Arrêter</button>
+            </div>
+        {% else %}
+            <button type="button" class="btn btn--gold btn--block btn--lg" data-action="referee#projection" data-referee-op-param="start">🎞 {{ show.n > 0 ? 'Relancer la projection' : "Lancer la projection sur l'écran" }}</button>
+        {% endif %}
+    {% endif %}
+</section>

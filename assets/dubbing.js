@@ -154,7 +154,7 @@ function ready(media) {
     });
 }
 
-/** Joue la scène (muette) avec la voix enregistrée, calées au même instant. Résolu à la fin ou à la fermeture. */
+/** Joue la scène (muette) avec la voix enregistrée, calées au même instant. Résolu à la fin ou à la fermeture ; vaut false si le navigateur a refusé de lancer la lecture. */
 export async function playTake(stage, { src, audio, endOnVoice = false }) {
     await stage.setVideo(src);
     const video = stage.video;
@@ -162,19 +162,25 @@ export async function playTake(stage, { src, audio, endOnVoice = false }) {
     const voice = new Audio(audio);
     stage.onClose(() => voice.pause());
     await Promise.all([ready(video), ready(voice)]);
-    if (stage.closed) return;
+    if (stage.closed) return true;
     video.currentTime = 0;
     voice.currentTime = 0;
+    let played = true;
     await new Promise((resolve) => {
         video.onended = resolve;
         // Contrôle avant envoi : on s'arrête quand la voix s'arrête (le joueur a pu terminer avant la fin de la scène).
         if (endOnVoice) voice.onended = resolve;
         stage.onResolve = resolve;
         // Lecture refusée (ex. iPhone sans geste récent) : on n'attend pas la fin, les boutons « Réécouter » prennent le relais.
-        Promise.all([video.play(), voice.play()]).catch(resolve);
+        Promise.all([video.play(), voice.play()]).catch(() => {
+            played = false;
+            resolve();
+        });
     });
     video.onended = null;
     voice.pause();
+
+    return played;
 }
 
 /** Barre de niveau du micro : on voit tout de suite si la voix est captée. */

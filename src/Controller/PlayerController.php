@@ -140,7 +140,7 @@ class PlayerController extends AbstractController
      *   uniquement pour l'équipe qu'ils surveillent.
      * - Joueur en piste : peut tirer sa propre carte (mot interdit, vendeur…).
      */
-    #[Route('/j/{code}/arbitre/{action}', name: 'player_referee', methods: ['POST'], requirements: ['action' => 'rire|deux|rien|ajuster|terminer|preparer|demarrer|annuler|cloturer|soiree|remplacer|retirer|carte|acteur|chrono|video'])]
+    #[Route('/j/{code}/arbitre/{action}', name: 'player_referee', methods: ['POST'], requirements: ['action' => 'rire|deux|rien|ajuster|terminer|preparer|demarrer|annuler|cloturer|soiree|remplacer|retirer|carte|acteur|chrono|video|projection'])]
     public function referee(string $code, string $action, Request $request): JsonResponse
     {
         if ('XMLHttpRequest' !== $request->headers->get('X-Requested-With')) {
@@ -217,6 +217,7 @@ class PlayerController extends AbstractController
                 'carte' => $this->rounds->drawCard($round, $team),
                 'acteur' => $this->rounds->nextActor($round, $team),
                 'video' => $this->rounds->video($round, '1' === $request->request->get('stop')),
+                'projection' => $this->dubbing->show($round, (string) $request->request->get('op')),
                 'chrono' => $this->rounds->timer($round, '1' === $request->request->get('stop')),
                 'remplacer' => $this->rounds->substitute(
                     $round,

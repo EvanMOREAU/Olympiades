@@ -177,6 +177,72 @@ class DubbingManagerTest extends DatabaseTestCase
         self::assertSame([$a1->getName(), $b1->getName(), $a2->getName()], $names);
     }
 
+    public function testProjectionIsDrivenStepByStep(): void
+    {
+        $round = $this->playingRound();
+        [$a, $b] = $round->getGame()->getTeams()->toArray();
+        foreach ([$round->getLineup($a)[0], $round->getLineup($b)[0]] as $participant) {
+            $this->dubbing->assignVideo($round, $participant->getPlayer(), null);
+            $this->dubbing->store($round, $participant->getPlayer(), $this->audio());
+        }
+
+        // Rien ne démarre sans ordre explicite.
+        self::assertFalse($round->getDub()['show']['on']);
+        try {
+            $this->dubbing->show($round, 'next');
+            self::fail('« next » sans projection lancée doit être refusé.');
+        } catch (GameException) {
+        }
+
+        $this->dubbing->show($round, 'start');
+        self::assertSame(['on' => true, 'index' => 0, 'n' => 1], $round->getDub()['show']);
+
+        $this->dubbing->show($round, 'next', 0);
+        self::assertSame(1, $round->getDub()['show']['index']);
+
+        // L'écran annonce la fin d'un passage que l'arbitre a déjà quitté : sans effet.
+        $this->dubbing->show($round, 'next', 0);
+        self::assertSame(1, $round->getDub()['show']['index']);
+        self::assertSame(2, $round->getDub()['show']['n']);
+
+        $this->dubbing->show($round, 'prev');
+        $this->dubbing->show($round, 'replay');
+        self::assertSame(0, $round->getDub()['show']['index']);
+        self::assertSame(4, $round->getDub()['show']['n']);
+
+        $this->dubbing->show($round, 'next');
+        $this->dubbing->show($round, 'next'); // dernier passage terminé
+        self::assertFalse($round->getDub()['show']['on']);
+    }
+
+    public function testRefereeProjectionPanelRendersEachState(): void
+    {
+        $round = $this->playingRound();
+        $twig = static::getContainer()->get('twig');
+        $panel = static fn () => $twig->render('player/_dubbing_show.html.twig', ['round' => $round]);
+
+        self::assertStringContainsString('Aucun doublage enregistré', $panel());
+
+        $player = $round->getParticipants()->first()->getPlayer();
+        $this->dubbing->assignVideo($round, $player, null);
+        $this->dubbing->store($round, $player, $this->audio());
+        self::assertStringContainsString('Lancer la projection', $panel());
+
+        $this->dubbing->show($round, 'start');
+        $html = $panel();
+        self::assertStringContainsString('Passage 1 / 1', $html);
+        self::assertStringContainsString('referee#projection', $html);
+        self::assertStringContainsString('Terminer', $html);
+    }
+
+    public function testProjectionNeedsRecordings(): void
+    {
+        $round = $this->playingRound();
+
+        $this->expectException(GameException::class);
+        $this->dubbing->show($round, 'start');
+    }
+
     public function testClosingTheGameDeletesTheRecordings(): void
     {
         $round = $this->playingRound();

@@ -145,11 +145,15 @@ class Round
     /**
      * Doublage express : scène attribuée à chaque joueur (videos) et enregistrements faits (takes), par id de joueur.
      *
-     * @return array{videos: array<int, string>, takes: array<int, array{file: string, mime: string, at: int}>}
+     * @return array{videos: array<int, string>, takes: array<int, array{file: string, mime: string, at: int}>, show: array{on: bool, index: int, n: int}}
      */
     public function getDub(): array
     {
-        return ['videos' => $this->state['dub']['videos'] ?? [], 'takes' => $this->state['dub']['takes'] ?? []];
+        return [
+            'videos' => $this->state['dub']['videos'] ?? [],
+            'takes' => $this->state['dub']['takes'] ?? [],
+            'show' => ($this->state['dub']['show'] ?? []) + ['on' => false, 'index' => 0, 'n' => 0],
+        ];
     }
 
     /** Lecture de la vidéo des règles sur la télé : {at: instant du lancement, on: en cours ?}. */

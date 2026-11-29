@@ -110,6 +110,16 @@ class DubbingPhoneTest extends WebTestCase
         $this->closeGame($em, $game);
     }
 
+    public function testOnlyARefereeCanDriveTheProjection(): void
+    {
+        [$client, $game, $em] = $this->startedGame();
+
+        $client->request('POST', '/j/'.$game->getCode().'/arbitre/projection', ['op' => 'start'], [], self::AJAX);
+
+        self::assertResponseStatusCodeSame(403); // « Zed » est un simple joueur
+        $this->closeGame($em, $game);
+    }
+
     public function testSomeoneOutsideTheGameCannotRecord(): void
     {
         [$stranger, $game, $em] = $this->startedGame();

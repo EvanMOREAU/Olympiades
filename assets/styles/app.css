@@ -660,6 +660,12 @@ a.open-game:active { background: rgba(255, 201, 74, .18); }
 .upd-log pre { max-height: 22rem; overflow: auto; margin: .5rem 0 0; padding: .8rem; border-radius: 12px; background: rgba(0,0,0,.45); font-size: .8rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (max-width: 600px) { .upd-facts div { grid-template-columns: 1fr; gap: .1rem; } }
 
+/* Projection des doublages (console de l'arbitre) */
+.dubshow { display: grid; gap: .6rem; margin: 1rem 0; padding: .9rem; border-radius: 16px; background: rgba(255,255,255,.06); }
+.dubshow h3 { margin: 0; }
+.dubshow__now { margin: 0; font-weight: 700; }
+.dubshow .ref-duo { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+
 /* Doublage express sur le téléphone : scène visible (avec son) avant d'enregistrer */
 .dubphone { display: grid; gap: .7rem; text-align: center; }
 .dubphone__video { width: 100%; max-height: 45vh; border-radius: 14px; background: #000; object-fit: contain; }

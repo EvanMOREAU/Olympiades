@@ -62,6 +62,11 @@ export default class extends Controller {
         this.send('video', { stop: event.params.stop ? '1' : '' });
     }
 
+    /** Projection des doublages sur l'écran : start, next, prev, replay, stop. */
+    projection(event) {
+        this.send('projection', { op: event.params.op });
+    }
+
     /** Tirer la carte suivante (joueur en piste ou arbitre qui surveille l'équipe). */
     card(event) {
         this.send('carte', { team: event.params.team ?? '' });

@@ -3,10 +3,12 @@
 {% set videos = dub_videos() %}
 <section class="dubbing" data-controller="dubbing"
          data-dubbing-videos-value="{{ videos|json_encode|e('html_attr') }}"
-         data-dubbing-audio-url-value="{{ path('game_host', {code: game.code}) }}/doublage">
+         data-dubbing-audio-url-value="{{ path('game_host', {code: game.code}) }}/doublage"
+         data-dubbing-queue-value="{{ dub_playlist(round)|json_encode|e('html_attr') }}"
+         data-dubbing-show-value="{{ dub.show|json_encode|e('html_attr') }}">
     <header class="dubbing__head">
         <h2>🎙 Doublages</h2>
-        <p class="muted small">Chaque joueur reçoit sa scène et enregistre sa voix depuis son téléphone. Ici, tu suis qui a terminé, tu peux changer une scène ou enregistrer à sa place (micro de cet ordinateur), puis projeter les doublages pour le vote du public.</p>
+        <p class="muted small">Chaque joueur reçoit sa scène et enregistre sa voix depuis son téléphone. Ici, tu suis qui a terminé, tu peux changer une scène ou enregistrer à sa place (micro de cet ordinateur), puis un arbitre projette les doublages depuis son téléphone pour le vote du public.</p>
     </header>
 
     <div class="dubbing__teams">
@@ -44,10 +46,9 @@
     </div>
 
     {% set queue = dub_playlist(round) %}
-    {% if queue %}
-        <p class="dubbing__show">
-            <button type="button" class="btn btn--gold btn--lg" data-action="dubbing#show"
-                    data-dubbing-queue-param="{{ queue|json_encode|e('html_attr') }}">🎞 Projeter les doublages ({{ queue|length }})</button>
-        </p>
-    {% endif %}
+    <p class="dubbing__show muted small">
+        {% if dub.show.on %}▶ Projection en cours sur l'écran : passage {{ dub.show.index + 1 }} / {{ queue|length }}.
+        {% elseif queue %}🎞 {{ queue|length }} doublage{{ queue|length > 1 ? 's' : '' }} prêt{{ queue|length > 1 ? 's' : '' }} : un arbitre lance la projection depuis son téléphone.
+        {% endif %}
+    </p>
 </section>
