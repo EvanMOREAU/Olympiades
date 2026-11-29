@@ -1,0 +1,43 @@
+{# Ce que voit un joueur (arbitre ou non) pendant une épreuve « à points ». Variables : round, player. #}
+{% set type = round.type %}
+{% set team = player.team %}
+{% set me = round.participantFor(player) %}
+{% set actor = team ? round.actor(team) : null %}
+{% set isActor = me and type.hasTurns and actor is same as(me) %}
+
+{% include 'game/_timer.html.twig' %}
+
+{% if type.cardMode == 'all' and round.card('all') %}
+    <div class="pubcard"><p class="kicker">{{ type.deckLabel }}</p>{% include 'player/_card.html.twig' with {card: round.card('all'), hint: false} %}</div>
+{% endif %}
+
+{% if isActor %}
+    <div class="my-team__emoji">🎯</div>
+    <h1 class="vote__title">C'est à toi&nbsp;!</h1>
+    <p>Tu {{ type.actorLabel }}.</p>
+    {% if type.cardMode == 'team' and type.cardAudience == 'actor' %}
+        <div class="actor-card">
+            {% set key = 't' ~ team.id %}
+            {% if round.card(key) %}
+                {% include 'player/_card.html.twig' with {card: round.card(key), hint: false} %}
+            {% else %}
+                <p class="muted">Touche le bouton pour découvrir ta carte (personne d'autre ne la voit).</p>
+            {% endif %}
+            <button type="button" class="btn btn--gold btn--block btn--lg" data-action="referee#card" data-referee-team-param="{{ team.id }}">🎴 {{ round.card(key) ? 'Carte suivante' : type.deckLabel }}</button>
+        </div>
+    {% elseif type.cardMode == 'team' %}
+        <p class="muted">{{ type.deckLabel }} : l'arbitre qui te surveille va te la donner.</p>
+    {% endif %}
+{% elseif me %}
+    <div class="my-team__emoji">{{ type.emoji }}</div>
+    <h1 class="vote__title">{{ type.hasTurns ? 'Prépare-toi' : 'À toi de jouer' }}&nbsp;!</h1>
+    {% if type.hasTurns and actor %}
+        <p class="turn-note">En piste : <b>{{ actor.player.name }}</b></p>
+    {% endif %}
+    <p>{{ type.tagline }}</p>
+{% else %}
+    <div class="my-team__emoji">👀</div>
+    <h1 class="vote__title">Épreuve en cours</h1>
+    {% if actor and type.hasTurns %}<p class="turn-note">En piste : <b>{{ actor.player.name }}</b></p>{% endif %}
+    <p class="muted">Tu supportes {{ team ? team.name : 'ton équipe' }}. Fais du bruit&nbsp;!</p>
+{% endif %}

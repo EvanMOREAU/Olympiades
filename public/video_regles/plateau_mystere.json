@@ -1,0 +1,36 @@
+{
+  "src": "/video_regles/plateau_mystere.mp4",
+  "sound": true,
+  "narration": [
+    {
+      "at": 0.4,
+      "text": "Le plateau mystère. Voici les règles.",
+      "audio": "/video_regles/plateau_mystere-1.mp3"
+    },
+    {
+      "at": 4.4,
+      "text": "Un plateau d'une vingtaine d'objets est présenté à une équipe.",
+      "audio": "/video_regles/plateau_mystere-2.mp3"
+    },
+    {
+      "at": 12.4,
+      "text": "Elle a trente secondes pour les mémoriser, puis le plateau est caché.",
+      "audio": "/video_regles/plateau_mystere-3.mp3"
+    },
+    {
+      "at": 20.4,
+      "text": "L'équipe doit se rappeler le plus d'objets possible, sans communiquer : ni avant, ni après.",
+      "audio": "/video_regles/plateau_mystere-4.mp3"
+    },
+    {
+      "at": 28.4,
+      "text": "L'équipe qui retrouve le plus d'objets conformes remporte la manche.",
+      "audio": "/video_regles/plateau_mystere-5.mp3"
+    },
+    {
+      "at": 35.4,
+      "text": "À vous de jouer !",
+      "audio": "/video_regles/plateau_mystere-6.mp3"
+    }
+  ]
+}

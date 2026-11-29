@@ -1,0 +1,54 @@
+{% include 'game/_team_bar.html.twig' %}
+
+<div class="round-head">
+    <p class="kicker">Épreuve n°{{ round.number }} · {{ round.teamPoints }} points d'équipe en jeu · 🧑‍⚖️ {{ round.referees|length > 1 ? 'Arbitres' : 'Arbitre' }} : {{ round.referees|map(r => r.name)|join(' et ') }}</p>
+    <h1 class="display">{{ round.type.emoji }} {{ round.type.label }}</h1>
+</div>
+
+<div class="duel">
+    {% for team in game.teams %}
+        {% set active = round.active(team) %}
+        {% set reading = round.readerTeam is same as(team) %}
+        <article class="fighter {{ reading ? 'is-reading' : '' }}" style="--team: {{ team.color }}">
+            <header>
+                <span>{{ team.emoji }} {{ team.name }}</span>
+                <small>points d'épreuve</small>
+                <div class="fighter__score">{{ round.miniScore(team) }}</div>
+            </header>
+
+            {% if active %}
+                <div class="fighter__player">
+                    <span class="fighter__avatar" style="--hue: {{ (active.player.id * 47) % 360 }}">{{ active.player.initial }}</span>
+                    <strong>{{ active.player.name }}</strong>
+                    <span class="fighter__role">{{ reading ? '🎤 Lit sa blague' : '🤐 Garde son sérieux' }}</span>
+                </div>
+            {% endif %}
+
+            <div class="fighter__bench">
+                <small>En réserve</small>
+                <div class="chips">
+                    {% for p in round.queue(team) %}
+                        <span class="chip chip--static" style="--hue: {{ (p.player.id * 47) % 360 }}"><span class="chip__avatar">{{ p.player.initial }}</span><span class="chip__name">{{ p.player.name }}</span></span>
+                    {% else %}
+                        <span class="muted small">Plus personne ! Dernier joueur en piste.</span>
+                    {% endfor %}
+                </div>
+                {% if round.eliminated(team) %}
+                    <small>Éliminés 😂</small>
+                    <div class="chips">
+                        {% for p in round.eliminated(team) %}
+                            <span class="chip chip--static is-out" style="--hue: {{ (p.player.id * 47) % 360 }}"><span class="chip__avatar">{{ p.player.initial }}</span><span class="chip__name">{{ p.player.name }}</span></span>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+        </article>
+        {% if loop.first %}<div class="duel__vs">VS</div>{% endif %}
+    {% endfor %}
+</div>
+
+<div class="round-foot">
+    <ul class="log">
+        {% for event in round.freshEvents(7) %}<li style="--age: {{ event.age }}s">{{ event.message }}</li>{% endfor %}
+    </ul>
+</div>

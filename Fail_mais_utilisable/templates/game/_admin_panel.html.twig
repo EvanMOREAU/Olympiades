@@ -1,0 +1,124 @@
+{% set status = game.status.value %}
+{% set actionBase = {code: game.code, key: game.adminKey} %}
+
+<ol class="stepper">
+    <li class="{{ status == 'lobby' ? 'is-active' : 'is-done' }}"><b>1</b> Salle d'attente</li>
+    <li class="{{ status == 'teams' ? 'is-active' : (status == 'lobby' ? '' : 'is-done') }}"><b>2</b> Équipes</li>
+    <li class="{{ status == 'running' ? 'is-active' : '' }}"><b>3</b> Olympiades</li>
+</ol>
+
+{# ─────────── Étape 1 : salle d'attente ─────────── #}
+{% if status == 'lobby' %}
+    <div class="panel">
+        <div class="panel__head">
+            <h2>Joueurs connectés <span class="count">{{ game.players|length }}/{{ maxPlayers }}</span></h2>
+            <form method="post" action="{{ path('game_admin_teams', actionBase) }}">
+                <button class="btn btn--gold" type="submit" {{ game.players|length < 2 ? 'disabled' }}>Former les équipes</button>
+            </form>
+        </div>
+
+        {% if game.players is empty %}
+            <p class="empty">En attente des premiers joueurs…</p>
+        {% else %}
+            <ul class="chips">
+                {% for p in game.players %}
+                    <li class="chip">
+                        {{ p.name }}
+                        <form method="post" action="{{ path('game_admin_kick', actionBase|merge({id: p.id})) }}">
+                            <button class="chip__x" type="submit" title="Retirer {{ p.name }}" aria-label="Retirer {{ p.name }}">×</button>
+                        </form>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+{% else %}
+    {# ─────────── Étapes 2 et 3 : équipes ─────────── #}
+    {% set editable = status == 'teams' or status == 'running' %}
+
+    {% if status == 'teams' %}
+        <div class="panel panel--bar">
+            <p>
+                {% if game.teamGap > 1 %}
+                    <span class="badge badge--warn">Équipes déséquilibrées (écart de {{ game.teamGap }})</span>
+                {% else %}
+                    <span class="badge badge--ok">Équipes équilibrées</span>
+                {% endif %}
+                Déplace les joueurs avec ⇄ pour harmoniser.
+            </p>
+            <div class="btn-row">
+                <form method="post" action="{{ path('game_admin_teams', actionBase) }}">
+                    <button class="btn btn--ghost" type="submit">🔀 Re-mélanger</button>
+                </form>
+                <form method="post" action="{{ path('game_admin_start', actionBase) }}">
+                    <button class="btn btn--gold btn--lg" type="submit">Lancer les Olympiades</button>
+                </form>
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="teams">
+        {% for team in game.teams %}
+            <article class="team" style="--team: {{ team.color }}">
+                <header class="team__head">
+                    <h3 class="team__name">{{ team.name }}</h3>
+                    {% if status == 'running' %}
+                        <span class="team__score">{{ team.score }}<small>pts</small></span>
+                    {% else %}
+                        <span class="count">{{ team.players|length }}/{{ teamSize }}</span>
+                    {% endif %}
+                </header>
+
+                <ul class="members">
+                    {% for p in team.players %}
+                        <li class="member">
+                            <span>{{ p.name }}</span>
+                            <span class="member__actions">
+                                {% for other in game.teams|filter(o => o.id != team.id) %}
+                                    <form method="post" action="{{ path('game_admin_move', actionBase) }}">
+                                        <input type="hidden" name="player" value="{{ p.id }}">
+                                        <input type="hidden" name="team" value="{{ other.id }}">
+                                        <button class="icon-btn" type="submit" title="Passer chez {{ other.name }}" aria-label="Passer {{ p.name }} chez {{ other.name }}">⇄</button>
+                                    </form>
+                                {% endfor %}
+                                <form method="post" action="{{ path('game_admin_kick', actionBase|merge({id: p.id})) }}">
+                                    <button class="icon-btn icon-btn--danger" type="submit" title="Retirer {{ p.name }}" aria-label="Retirer {{ p.name }}">×</button>
+                                </form>
+                            </span>
+                        </li>
+                    {% else %}
+                        <li class="empty">Aucun joueur</li>
+                    {% endfor %}
+                </ul>
+            </article>
+        {% endfor %}
+    </div>
+
+    {% if game.unassignedPlayers is not empty %}
+        <div class="panel">
+            <h2>Sans équipe <span class="count">{{ game.unassignedPlayers|length }}</span></h2>
+            <p class="muted">Arrivés en retard : place-les dans une équipe.</p>
+            <ul class="chips">
+                {% for p in game.unassignedPlayers %}
+                    <li class="chip">
+                        {{ p.name }}
+                        {% for team in game.teams %}
+                            <form method="post" action="{{ path('game_admin_move', actionBase) }}">
+                                <input type="hidden" name="player" value="{{ p.id }}">
+                                <input type="hidden" name="team" value="{{ team.id }}">
+                                <button class="chip__team" style="--team: {{ team.color }}" type="submit" title="Placer chez {{ team.name }}">→ {{ team.name }}</button>
+                            </form>
+                        {% endfor %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    {% if status == 'running' %}
+        <div class="panel panel--center">
+            <p class="eyebrow">Prochaine étape</p>
+            <h2>Les mini-jeux arrivent bientôt 🎯</h2>
+        </div>
+    {% endif %}
+{% endif %}

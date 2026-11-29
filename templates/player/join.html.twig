@@ -1,0 +1,61 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Rejoindre une partie · Olympiades{% endblock %}
+
+{% block content %}
+<section class="narrow">
+    <div class="card card--glow">
+        <p class="kicker">Sur ton téléphone</p>
+        <h1 class="card__title">Rejoindre la partie</h1>
+
+        {% if error %}<div class="alert" role="alert">{{ error }}</div>{% endif %}
+
+        <form method="post" action="{{ path('player_join') }}" class="form" data-turbo="false">
+            <input type="hidden" name="_token" value="{{ csrf_token('player_join') }}">
+            <label class="field">
+                <span>Code de la partie</span>
+                <input type="text" name="code" value="{{ code }}" class="field__code" maxlength="8" required
+                       autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE"
+                       data-controller="uppercase" {{ code ? '' : 'autofocus' }}>
+            </label>
+            <label class="field">
+                <span>Ton pseudo</span>
+                <input type="text" name="name" value="{{ name }}" maxlength="20" required autocomplete="nickname"
+                       placeholder="ex. Tonton Jean" {{ code ? 'autofocus' : '' }}>
+            </label>
+            <button type="submit" class="btn btn--gold btn--xl btn--block">🏃&nbsp; J'entre dans l'arène</button>
+        </form>
+    </div>
+
+    {% if openGames|length %}
+    <div class="card open-games">
+        <p class="kicker">Ou choisis une partie</p>
+        <ul class="open-games__list">
+            {% for item in openGames %}
+                {% set g = item.game %}
+                <li>
+                    {% if item.mine %}
+                        <a class="open-game" href="{{ path('player_screen', {code: g.code}) }}">
+                            <span class="open-game__name">{{ g.name }}</span>
+                            <span class="open-game__meta">{{ g.players|length }}/{{ g.maxPlayers }} joueurs</span>
+                            <span class="open-game__go">Reprendre ›</span>
+                        </a>
+                    {% elseif g.full %}
+                        <div class="open-game is-full">
+                            <span class="open-game__name">{{ g.name }}</span>
+                            <span class="open-game__meta">Complète</span>
+                        </div>
+                    {% else %}
+                        <a class="open-game" href="{{ path('player_join', {code: g.code}) }}" data-turbo="false">
+                            <span class="open-game__name">{{ g.name }}</span>
+                            <span class="open-game__meta">{{ g.players|length }}/{{ g.maxPlayers }} joueurs</span>
+                            <span class="open-game__go">Rejoindre ›</span>
+                        </a>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,31 @@
+{
+  "src": "/video_regles/defi_mannequin.mp4",
+  "sound": true,
+  "narration": [
+    {
+      "at": 0.4,
+      "text": "Le défi du mannequin. Voici les règles.",
+      "audio": "/video_regles/defi_mannequin-1.mp3"
+    },
+    {
+      "at": 4.4,
+      "text": "Chaque équipe désigne trois participants. L'arbitre annonce une situation.",
+      "audio": "/video_regles/defi_mannequin-2.mp3"
+    },
+    {
+      "at": 12.4,
+      "text": "Ils doivent prendre une pose collective en moins de dix secondes.",
+      "audio": "/video_regles/defi_mannequin-3.mp3"
+    },
+    {
+      "at": 20.4,
+      "text": "Le public vote pour la meilleure mise en scène.",
+      "audio": "/video_regles/defi_mannequin-4.mp3"
+    },
+    {
+      "at": 28.4,
+      "text": "À vous de jouer !",
+      "audio": "/video_regles/defi_mannequin-5.mp3"
+    }
+  ]
+}

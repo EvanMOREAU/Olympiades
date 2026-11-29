@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ game.name }}{% endblock %}
+{% block body_class %}phone{% endblock %}
+{% block nav_actions %}<span class="pill">{{ game.code }}</span>{% endblock %}
+
+{% block body %}
+<main class="container narrow">
+    <p class="eyebrow">{{ game.name }}</p>
+    <h1 class="page-title">Salut {{ player.name }} 👋</h1>
+
+    <section id="panel" data-live-url="{{ path('game_player_panel', {code: game.code}) }}">
+        {% include 'game/_player_panel.html.twig' %}
+    </section>
+</main>
+{% endblock %}

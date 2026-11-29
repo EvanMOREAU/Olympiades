@@ -1,0 +1,34 @@
+{# Classement final de la soirée. #}
+{% set teams = game.teams.toArray %}
+{% set a = teams[0] %}
+{% set b = teams[1] %}
+{% set winner = a.score > b.score ? a : (b.score > a.score ? b : null) %}
+<div class="arena" data-controller="confetti" data-confetti-auto-value="true">
+    <canvas class="confetti-canvas" data-confetti-target="canvas"></canvas>
+    <p class="kicker">🏅 Fin de soirée · {{ game.closedRounds|length }} épreuve{{ game.closedRounds|length > 1 ? 's' : '' }} jouée{{ game.closedRounds|length > 1 ? 's' : '' }}</p>
+    {% if winner %}
+        <h1 class="display" style="color: {{ winner.color }}">{{ winner.emoji }} {{ winner.name }} remporte les Olympiades&nbsp;!</h1>
+    {% else %}
+        <h1 class="display">🤝 Égalité parfaite, bravo à tous&nbsp;!</h1>
+    {% endif %}
+
+    <div class="scoreboard">
+        {% for team in teams %}
+            <article class="score {{ winner is same as(team) ? 'is-winner' : '' }}" style="--team: {{ team.color }}">
+                <div class="score__emoji">{{ winner is same as(team) ? '🏆' : team.emoji }}</div>
+                <h2>{{ team.name }}</h2>
+                <div class="score__value">{{ team.score }}</div>
+                <small>points d'équipe</small>
+                <ul class="score__players">
+                    {% for player in team.players %}<li>{{ player.name }}</li>{% endfor %}
+                </ul>
+            </article>
+            {% if loop.first %}<div class="scoreboard__vs">VS</div>{% endif %}
+        {% endfor %}
+    </div>
+    {% if game.referees %}<p class="muted">🧑‍⚖️ Merci à {{ game.referees|length > 1 ? 'nos arbitres' : 'notre arbitre' }}, <b>{{ game.referees|map(r => r.name)|join(' et ') }}</b> !</p>{% endif %}
+    <div class="round-actions">
+        <button type="button" class="btn btn--gold btn--xl" data-action="host#leave" data-host-home-param="{{ path('home') }}"
+                data-host-confirm-param="Fermer cette partie et revenir à l'accueil ? Les scores et les joueurs seront effacés.">🏠&nbsp; Retour à l'accueil</button>
+    </div>
+</div>

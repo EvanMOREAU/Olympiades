@@ -1,0 +1,82 @@
+{% set team = player.team %}
+
+{% set round = game.currentRound %}
+
+{% if player.referee and game.status.value == 'playing' %}
+    {% include 'player/_referee.html.twig' %}
+{% elseif round and team and game.status.value == 'playing' %}
+    {% include 'player/_round.html.twig' %}
+{% elseif team and game.status.value == 'finished' %}
+    {% set rival = game.teams|filter(t => t is not same as(team))|first %}
+    {% set won = team.score > rival.score %}
+    <section class="my-team" style="--team: {{ team.color }}" data-controller="confetti" data-confetti-auto-value="true">
+        <canvas class="confetti-canvas" data-confetti-target="canvas"></canvas>
+        <p class="kicker">Fin de soirée</p>
+        <div class="my-team__emoji">{{ won ? '🏆' : (team.score == rival.score ? '🤝' : '🥈') }}</div>
+        <h1 class="my-team__name">{{ won ? 'Victoire !' : (team.score == rival.score ? 'Égalité !' : 'Bien joué !') }}</h1>
+        <div class="my-team__score"><strong>{{ team.score }}</strong><small>points pour {{ team.name }}</small></div>
+        <p class="muted">{{ rival.name }} : {{ rival.score }} points. Merci d'avoir joué !</p>
+        <a href="{{ path('home') }}" class="btn btn--gold btn--lg" data-turbo="false">🏠&nbsp; Retour à l'accueil</a>
+    </section>
+{% elseif team and game.status.value == 'naming' %}
+    {% set names = constant('App\\Service\\TeamNames::ALL') %}
+    {% set emojis = constant('App\\Service\\TeamNames::EMOJIS') %}
+    {% set byName = team.votesByName %}
+    {% set left = constant('App\\Service\\TeamNames::VOTES_PER_PLAYER') - player.votes|length %}
+    <section class="my-team vote" style="--team: {{ team.color }}">
+        <p class="kicker">{{ team.emoji }} {{ team.name }}</p>
+        <h1 class="vote__title">Choisis le nom de ton équipe</h1>
+        {% include 'player/_ref_badge.html.twig' %}
+        <p class="vote__left {{ left == 0 ? 'is-done' : '' }}">
+            {% if left > 0 %}Il te reste <strong>{{ left }}</strong> vote{{ left > 1 ? 's' : '' }}{% else %}Tes votes sont posés ✔ (touche un nom pour le retirer){% endif %}
+        </p>
+        <div class="vote__list">
+            {% for name in names %}
+                {% set voters = byName[name] %}
+                <button type="button" class="vote-row {{ player.hasVotedFor(name) ? 'is-mine' : '' }}"
+                        data-action="vote#toggle" data-vote-index-param="{{ loop.index0 }}">
+                    <span class="vote-row__check"></span>
+                    <span class="vote-row__emoji">{{ emojis[name] }}</span><span class="vote-row__label">{{ name }}</span>
+                    <span class="pills">
+                        {% for voter in voters %}
+                            <span class="pill" style="--hue: {{ (voter.id * 47) % 360 }}" title="{{ voter.name }}">{{ voter.initial }}</span>
+                        {% endfor %}
+                    </span>
+                </button>
+            {% endfor %}
+        </div>
+    </section>
+{% elseif team and game.status.value in ['teams', 'playing'] %}
+    <section class="my-team" style="--team: {{ team.color }}" {% if game.status.value == 'playing' %}data-controller="confetti" data-confetti-auto-value="true"{% endif %}>
+        {% if game.status.value == 'playing' %}<canvas class="confetti-canvas" data-confetti-target="canvas"></canvas>{% endif %}
+        <p class="kicker">Tu joues pour</p>
+        <div class="my-team__emoji">{{ team.emoji }}</div>
+        <h1 class="my-team__name">{{ team.name }}</h1>
+        <p class="my-team__you">{{ player.name }}</p>
+        {% include 'player/_ref_badge.html.twig' %}
+        {% if game.status.value == 'playing' %}
+            <div class="my-team__score"><strong>{{ team.score }}</strong><small>points</small></div>
+        {% else %}
+            <p class="muted small">Les équipes peuvent encore changer : garde ton écran allumé.</p>
+        {% endif %}
+        <ul class="mates">
+            {% for mate in team.players %}
+                <li class="{{ mate is same as(player) ? 'is-me' : '' }}">{{ mate.name }}</li>
+            {% endfor %}
+        </ul>
+    </section>
+{% else %}
+    <section class="card card--glow waiting">
+        <div class="empty__pulse">⏳</div>
+        <h1 class="card__title">Tu es dans la partie, {{ player.name }}&nbsp;!</h1>
+        {% if game.status.value == 'lobby' %}
+            <p class="muted">En attente des autres joueurs… L'organisateur va bientôt former les équipes.</p>
+        {% else %}
+            <p class="muted">L'organisateur est en train de t'affecter à une équipe…</p>
+        {% endif %}
+        <p class="waiting__count"><strong>{{ game.players|length }}</strong> joueur{{ game.players|length > 1 ? 's' : '' }} connecté{{ game.players|length > 1 ? 's' : '' }}</p>
+        <ul class="mates mates--wrap">
+            {% for p in game.players %}<li class="{{ p is same as(player) ? 'is-me' : '' }}">{{ p.name }}</li>{% endfor %}
+        </ul>
+    </section>
+{% endif %}

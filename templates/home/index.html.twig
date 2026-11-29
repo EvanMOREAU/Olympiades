@@ -1,0 +1,82 @@
+{% extends 'base.html.twig' %}
+
+{% block content %}
+<section class="hero" data-controller="confetti" data-confetti-auto-value="true">
+    <canvas class="confetti-canvas" data-confetti-target="canvas"></canvas>
+
+    <p class="kicker reveal" data-controller="reveal">Soirée d'anniversaire · Décembre</p>
+
+    <div class="hero__numbers reveal" data-controller="reveal">
+        <svg class="laurel laurel--left" viewBox="0 0 120 220" aria-hidden="true"><use href="#laurel"/></svg>
+        <div class="hero__104">
+            <span class="hero__ring"></span>
+            <span class="hero__count" data-controller="countup" data-countup-to-value="104" data-countup-duration-value="1800">0</span>
+            <span class="hero__ans">ans</span>
+        </div>
+        <svg class="laurel laurel--right" viewBox="0 0 120 220" aria-hidden="true"><use href="#laurel"/></svg>
+    </div>
+
+    <h1 class="hero__title reveal" data-controller="reveal">Les <em>Olympiades</em><br>des 104 ans</h1>
+    <p class="hero__lead reveal" data-controller="reveal">
+        Deux équipes. Des mini-jeux à la chaîne. Un classement qui bouge en direct sur la télé.
+        Rejoins la partie depuis ton téléphone et viens défendre tes couleurs&nbsp;!
+    </p>
+
+    <div class="hero__cta reveal" data-controller="reveal">
+        <a href="{{ path('game_new') }}" class="btn btn--gold btn--xl">🏆&nbsp; Créer une partie</a>
+        <form action="{{ path('player_join') }}" method="get" class="joinbox" data-turbo="false">
+            <label class="sr-only" for="home-code">Code de la partie</label>
+            <input id="home-code" name="code" class="joinbox__input" placeholder="CODE" maxlength="8" autocomplete="off" autocapitalize="characters" data-controller="uppercase">
+            <button class="btn btn--ghost" type="submit">Rejoindre</button>
+        </form>
+    </div>
+
+    <div class="scroll-hint" aria-hidden="true">↓</div>
+</section>
+
+<section class="section">
+    <h2 class="section__title reveal" data-controller="reveal">Comment ça marche&nbsp;?</h2>
+    <div class="steps">
+        {% set steps = [
+            {n: 1, icon: '🎟️', title: 'On crée la partie', text: 'L\'ordinateur branché sur la télé héberge la soirée et affiche un code et un QR code.'},
+            {n: 2, icon: '📱', title: 'Chacun rejoint', text: 'Chaque invité scanne le QR code (ou saisit le code) et choisit son pseudo, depuis son téléphone.'},
+            {n: 3, icon: '⚔️', title: 'Deux équipes', text: 'Au lancement, deux équipes de 10 se forment. L\'organisateur peut échanger des joueurs pour équilibrer.'},
+            {n: 4, icon: '🏅', title: 'Mini-jeux & points', text: 'À chaque épreuve, quelques joueurs de chaque camp s\'affrontent. Les points s\'affichent en direct.'},
+        ] %}
+        {% for step in steps %}
+            <article class="step reveal" data-controller="reveal" style="--delay: {{ loop.index0 * 120 }}ms">
+                <span class="step__n">{{ step.n }}</span>
+                <span class="step__icon">{{ step.icon }}</span>
+                <h3>{{ step.title }}</h3>
+                <p>{{ step.text }}</p>
+            </article>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="section section--stats">
+    <div class="stats reveal" data-controller="reveal">
+        <div class="stat"><strong data-controller="countup" data-countup-to-value="2">0</strong><span>équipes</span></div>
+        <div class="stat"><strong data-controller="countup" data-countup-to-value="10">0</strong><span>joueurs par équipe</span></div>
+        <div class="stat"><strong>∞</strong><span>mini-jeux</span></div>
+        <div class="stat"><strong data-controller="countup" data-countup-to-value="1">0</strong><span>soirée mémorable</span></div>
+    </div>
+</section>
+
+<section class="section teams-teaser">
+    <div class="teaser teaser--flame reveal" data-controller="reveal"><span>🔥</span><b>Les Flammes</b></div>
+    <div class="teaser__vs">VS</div>
+    <div class="teaser teaser--wave reveal" data-controller="reveal"><span>🌊</span><b>Les Vagues</b></div>
+</section>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+        <g id="laurel" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+            <path d="M100 210 C 30 170, 10 100, 40 10"/>
+            {% for i in 0..8 %}
+                <path d="M{{ 98 - i * 6.2 }} {{ 205 - i * 22 }} q -34 -4 -52 {{ -18 - i % 2 * 6 }} q 30 -2 52 18 z" fill="currentColor" opacity="{{ 1 - i * 0.05 }}"/>
+            {% endfor %}
+        </g>
+    </defs>
+</svg>
+{% endblock %}

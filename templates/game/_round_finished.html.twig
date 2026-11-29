@@ -1,0 +1,33 @@
+{% set winner = round.winner %}
+<div class="arena" data-controller="confetti" data-confetti-auto-value="true">
+    <canvas class="confetti-canvas" data-confetti-target="canvas"></canvas>
+    <p class="kicker">{{ round.type.emoji }} {{ round.type.label }} · terminée</p>
+
+    {% if winner %}
+        <h1 class="display" style="color: {{ winner.color }}">{{ winner.emoji }} {{ winner.name }} gagne&nbsp;!</h1>
+        <p class="lead">+{{ round.teamPoints }} points d'équipe{{ round.endReason == 'elimination' ? ' · l\'autre équipe n\'a plus de joueur' : '' }}</p>
+    {% else %}
+        <h1 class="display">🤝 Égalité&nbsp;!</h1>
+        <p class="lead">Les points d'équipe sont partagés : +{{ (round.teamPoints / 2)|round(0, 'floor') }} chacun.</p>
+    {% endif %}
+
+    <div class="scoreboard">
+        {% for team in game.teams %}
+            <article class="score {{ winner is same as(team) ? 'is-winner' : '' }}" style="--team: {{ team.color }}">
+                <div class="score__emoji">{{ team.emoji }}</div>
+                <h2>{{ team.name }}</h2>
+                <div class="score__value">{{ team.score }}</div>
+                <small>points d'équipe</small>
+                <p class="score__mini">Épreuve : <b>{{ round.miniScore(team) }}</b> point{{ round.miniScore(team) > 1 ? 's' : '' }}</p>
+                <ul class="score__players">
+                    {% for p in round.lineup(team) %}
+                        <li>{{ p.player.name }}{% if p.laughs %} · 😄 ×{{ p.laughs }}{% endif %}</li>
+                    {% endfor %}
+                </ul>
+            </article>
+            {% if loop.first %}<div class="scoreboard__vs">VS</div>{% endif %}
+        {% endfor %}
+    </div>
+
+    <p class="muted upcoming">L'arbitre va revenir au classement…</p>
+</div>

@@ -1,0 +1,194 @@
+{# Console de l'arbitre (téléphone). Un arbitre est d'abord un joueur : il joue les épreuves comme les autres.
+   Avec deux arbitres, chacun surveille UNE équipe (l'adverse) et ne donne des points qu'à elle. #}
+{% set watched = game.watchedTeams(player) %}
+{% set me = round ? round.participantFor(player) : null %}
+<section class="ref">
+    <p class="kicker">🧑‍⚖️ Arbitre · tu surveilles {{ watched|map(t => t.emoji ~ ' ' ~ t.name)|join(' et ') }}</p>
+    <h1 class="vote__title">{{ round ? round.type.emoji ~ ' ' ~ round.type.label : 'Console de l\'arbitre' }}</h1>
+
+    {% if round is null %}
+        {% set next = game.nextMiniGame %}
+        {% set played = game.closedRounds|length %}
+        {% if next %}
+            <article class="card card--glow">
+                <p class="kicker">Épreuve {{ played + 1 }} / {{ game.program|length }}</p>
+                <div class="minigame__emoji">{{ next.emoji }}</div>
+                <h2 class="card__title">{{ next.label }}</h2>
+                <p class="muted">{{ next.tagline }}</p>
+                {% set help = next %}{% include 'player/_referee_help.html.twig' %}
+                <form class="setup" data-action="submit->referee#prepare">
+                    <label class="setup__field">
+                        <span>Joueurs par équipe</span>
+                        <input type="number" name="per_team" inputmode="numeric" min="1" max="{{ game.teamSize }}" value="{{ min(next.defaultPerTeam, game.teamSize) }}" required>
+                    </label>
+                    <label class="setup__field">
+                        <span>Points d'équipe en jeu</span>
+                        <input type="number" name="points" inputmode="numeric" min="0" max="1000" value="{{ next.defaultPoints }}" required>
+                    </label>
+                    <button type="submit" class="btn btn--gold btn--block btn--lg">Préparer l'épreuve</button>
+                </form>
+            </article>
+            <details class="ref-fold ref-fold--quiet" data-action="toggle->referee#menu">
+                <summary>⚙️ Plus d'options</summary>
+                <button type="button" class="btn btn--ghost btn--small btn--block" data-action="referee#runConfirm"
+                        data-referee-action-param="soiree" data-referee-label-param="Confirmer : terminer la soirée">🏁 Terminer la soirée maintenant</button>
+            </details>
+        {% else %}
+            <article class="card card--glow waiting">
+                <div class="my-team__emoji">🏁</div>
+                <h2 class="card__title">Programme terminé !</h2>
+                <p class="muted">Les {{ game.program|length }} épreuves ont été jouées. Révèle le grand vainqueur.</p>
+                <button type="button" class="btn btn--gold btn--block btn--lg" data-action="referee#runConfirm"
+                        data-referee-action-param="soiree" data-referee-label-param="Confirmer : révéler le vainqueur">🏆 Révéler le vainqueur</button>
+            </article>
+        {% endif %}
+
+    {% elseif round.status.value == 'briefing' %}
+        {% set help = round.type %}{% include 'player/_referee_help.html.twig' %}
+        {% if me %}<p class="ref-me">🎮 Tu joues aussi cette épreuve, avec {{ player.team.name }}&nbsp;!</p>{% endif %}
+        {% for team in watched %}
+            <div class="lineup" style="--team: {{ team.color }}">
+                <h3>{{ team.emoji }} {{ team.name }}</h3>
+                <ol>
+                    {% for p in round.lineup(team) %}
+                        <li><span>{{ p.player.name }}{% if p.player is same as(player) %} <em>(toi)</em>{% endif %}</span>{% include 'player/_swap_menu.html.twig' %}</li>
+                    {% endfor %}
+                </ol>
+            </div>
+        {% endfor %}
+        {% if round.type.video %}
+            <div class="ref-duo">
+                <button type="button" class="btn-duo btn-duo--both" data-action="referee#video"><span class="btn-duo__emoji">🎬</span><b>Lancer la vidéo</b><small>sur l'écran</small></button>
+                <button type="button" class="btn-duo btn-duo--none" data-action="referee#video" data-referee-stop-param="true"><span class="btn-duo__emoji">⏹</span><b>Arrêter</b><small>la vidéo</small></button>
+            </div>
+        {% endif %}
+        <button type="button" class="btn btn--gold btn--block btn--xl" data-action="referee#run" data-referee-action-param="demarrer">🎬 Coup d'envoi&nbsp;!</button>
+        <button type="button" class="btn btn--ghost btn--small btn--block" data-action="referee#runConfirm"
+                data-referee-action-param="annuler" data-referee-label-param="Confirmer : annuler l'épreuve">↩ Annuler l'épreuve</button>
+
+    {% elseif round.status.value == 'playing' %}
+        {% set type = round.type %}
+
+        {# Je joue aussi : ma propre vue (carte secrète si c'est mon tour, etc.) #}
+        {% if me and not type.duel %}
+            <section class="ref-me ref-me--card">{% include 'player/_scored_me.html.twig' with {team: player.team} %}</section>
+        {% elseif me %}
+            <p class="ref-me">🎮 Tu joues aussi : {{ me.status.value == 'active' ? (round.readerTeam is same as(player.team) ? '🎤 à toi de lire !' : '🤐 garde ton sérieux !') : (me.status.value == 'queued' ? '⏳ tu es en réserve' : '😂 tu as rigolé') }}</p>
+        {% endif %}
+
+        {# Chrono : lancé par l'arbitre, visible partout #}
+        {% if type.timerSeconds %}
+            {% if not (me and not type.duel) %}{% include 'game/_timer.html.twig' %}{% endif %}
+            <div class="ref-duo">
+                <button type="button" class="btn-duo btn-duo--both" data-action="referee#chrono"><span class="btn-duo__emoji">⏱</span><b>Lancer le chrono</b><small>{{ type.timerSeconds }} secondes</small></button>
+                <button type="button" class="btn-duo btn-duo--none" data-action="referee#chrono" data-referee-stop-param="true"><span class="btn-duo__emoji">⏹</span><b>Arrêter</b><small>le chrono</small></button>
+            </div>
+        {% endif %}
+
+        {# Doublage express : l'arbitre qui joue enregistre lui aussi sa voix sur son téléphone #}
+        {% if type.value == 'doublage_express' and round.status.value == 'playing' %}{% include 'player/_dubbing.html.twig' %}{% endif %}
+
+        {# Carte commune (calcul, situation…) : annoncée à tous, donc affichée aussi sur la TV #}
+        {% if type.cardMode == 'all' %}
+            <div class="ref-help">
+                {% if round.card('all') %}{% include 'player/_card.html.twig' with {card: round.card('all'), hint: true} %}{% endif %}
+                <button type="button" class="btn btn--gold btn--block btn--lg" data-action="referee#card">🎴 {{ round.card('all') ? 'Nouvelle carte' : type.deckLabel }} <small>(affichée sur la TV)</small></button>
+            </div>
+        {% endif %}
+
+        {% for team in watched %}
+            {% set mine = true %}
+            {% set actor = round.actor(team) %}
+            <article class="ref-team {{ mine ? '' : 'ref-team--other' }}" style="--team: {{ team.color }}">
+                <header>
+                    <span>{{ team.emoji }} {{ team.name }}{% if mine %} <small>👁</small>{% endif %}</span>
+                    <div class="ref-team__score">
+                        {% if mine %}
+                            {% if type.hasBigScores %}<button type="button" class="stepper stepper--big" aria-label="Retirer 5 points" data-action="referee#adjust" data-referee-team-param="{{ team.id }}" data-referee-delta-param="-5">−5</button>{% endif %}
+                            <button type="button" class="stepper" aria-label="Retirer 1 point" data-action="referee#adjust" data-referee-team-param="{{ team.id }}" data-referee-delta-param="-1">−</button>
+                        {% endif %}
+                        <strong>{{ round.miniScore(team) }}</strong>
+                        {% if mine %}
+                            <button type="button" class="stepper" aria-label="Ajouter 1 point" data-action="referee#adjust" data-referee-team-param="{{ team.id }}" data-referee-delta-param="1">+</button>
+                            {% if type.hasBigScores %}<button type="button" class="stepper stepper--big" aria-label="Ajouter 5 points" data-action="referee#adjust" data-referee-team-param="{{ team.id }}" data-referee-delta-param="5">+5</button>{% endif %}
+                        {% endif %}
+                    </div>
+                </header>
+
+                {% if mine %}
+                    {% if type.duel %}
+                        {% set active = round.active(team) %}
+                        {% if active %}
+                            <button type="button" class="btn-laugh" data-action="referee#laugh" data-referee-team-param="{{ team.id }}"
+                                    data-referee-label-param="Confirmer : {{ active.player.name }} a rigolé">
+                                😂 {{ active.player.name }} a rigolé
+                            </button>
+                            <details class="ref-fold" data-action="toggle->referee#menu">
+                                <summary>👥 Joueurs · en piste : {{ active.player.name }}</summary>
+                              <div class="ref-queue">
+                                <div class="ref-queue__row"><span>🎤 En piste : <b>{{ active.player.name }}</b></span>{% set p = active %}{% include 'player/_swap_menu.html.twig' %}</div>
+                                {% for p in round.queue(team) %}
+                                    <div class="ref-queue__row"><span class="muted">{{ loop.index }}. {{ p.player.name }}</span>{% include 'player/_swap_menu.html.twig' %}</div>
+                                {% else %}
+                                    <small class="muted">Plus aucun remplaçant en réserve</small>
+                                {% endfor %}
+                              </div>
+                            </details>
+                        {% endif %}
+                    {% else %}
+                        {% if type.hasTurns and actor %}
+                            <p class="turn-note">🎯 En piste : <b>{{ actor.player.name }}</b></p>
+                            {% if type.cardMode == 'team' %}
+                                {% set key = 't' ~ team.id %}
+                                {% if round.card(key) %}{% include 'player/_card.html.twig' with {card: round.card(key), hint: false} %}{% endif %}
+                                <button type="button" class="btn btn--gold btn--block" data-action="referee#card" data-referee-team-param="{{ team.id }}">🎴 {{ round.card(key) ? 'Carte suivante' : type.deckLabel }}</button>
+                            {% endif %}
+                            {% if round.lineup(team)|length > 1 %}
+                                <button type="button" class="btn btn--ghost btn--block" data-action="referee#actor" data-referee-team-param="{{ team.id }}">👉 Joueur suivant</button>
+                            {% endif %}
+                        {% endif %}
+                        <details class="ref-fold" data-action="toggle->referee#menu">
+                            <summary>👥 Joueurs ({{ round.lineup(team)|length }}) · remplacer</summary>
+                            <div class="ref-queue">
+                                {% for p in round.lineup(team) %}
+                                    <div class="ref-queue__row"><span>{{ p.player.name }}{% if p.player is same as(player) %} <em>(toi)</em>{% endif %}</span>{% include 'player/_swap_menu.html.twig' %}</div>
+                                {% endfor %}
+                            </div>
+                        </details>
+                    {% endif %}
+                {% endif %}
+            </article>
+        {% endfor %}
+
+        {% if type.duel %}
+            <div class="ref-duo">
+                <button type="button" class="btn-duo btn-duo--both" data-action="referee#both">
+                    <span class="btn-duo__emoji">😂😂</span><b>Les deux ont rigolé</b><small>les deux changent</small>
+                </button>
+                <button type="button" class="btn-duo btn-duo--none" data-action="referee#nobody">
+                    <span class="btn-duo__emoji">😐</span><b>Personne n'a ri</b><small>tour suivant</small>
+                </button>
+            </div>
+        {% endif %}
+
+        <button type="button" class="btn-finish" data-action="referee#finish">
+            <span class="btn-finish__icon">🏁</span>
+            <span class="btn-finish__text"><b>Terminer l'épreuve</b><small>Le plus de points d'épreuve l'emporte</small></span>
+        </button>
+
+        {% set help = type %}{% include 'player/_referee_help.html.twig' %}
+
+    {% else %}
+        <div class="card card--glow waiting">
+            {% if round.winner %}
+                <div class="my-team__emoji">{{ round.winner.emoji }}</div>
+                <h2 class="card__title" style="color: {{ round.winner.color }}">{{ round.winner.name }} gagne !</h2>
+                <p class="muted">+{{ round.teamPoints }} points d'équipe attribués.</p>
+            {% else %}
+                <div class="my-team__emoji">🤝</div>
+                <h2 class="card__title">Égalité !</h2>
+            {% endif %}
+        </div>
+        <button type="button" class="btn btn--gold btn--block btn--lg" data-action="referee#run" data-referee-action-param="cloturer">📊 Retour au classement</button>
+    {% endif %}
+</section>

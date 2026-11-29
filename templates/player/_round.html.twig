@@ -1,0 +1,80 @@
+{# Vue d'un joueur (participant ou spectateur) pendant une épreuve. #}
+{% set me = round.participantFor(player) %}
+{% set team = player.team %}
+
+<section class="my-team round-view" style="--team: {{ team.color }}">
+    <p class="kicker">{{ round.type.emoji }} {{ round.type.label }}</p>
+
+    {% if round.status.value == 'briefing' %}
+        {% if me %}
+            <div class="my-team__emoji">🎉</div>
+            <h1 class="vote__title">Tu es sélectionné&nbsp;!</h1>
+            {% if round.type.duel %}<p>Prépare ta carte de blague. Tu es n°{{ me.position + 1 }} dans la file de {{ team.name }}.</p>{% else %}<p>Écoute les règles et tiens-toi prêt : {{ round.type.tagline }}</p>{% endif %}
+        {% else %}
+            <div class="my-team__emoji">📣</div>
+            <h1 class="vote__title">Tu soutiens {{ team.name }}</h1>
+            <p class="muted">Tu n'es pas tiré au sort pour cette épreuve : encourage tes coéquipiers !</p>
+        {% endif %}
+        <p class="muted small">Arbitre{{ game.referees|length > 1 ? 's' : '' }} : {{ game.referees|map(r => r.name)|join(' et ') }}</p>
+
+    {% elseif round.status.value == 'playing' and not round.type.duel %}
+        {% if round.type.value == 'doublage_express' %}{% include 'player/_dubbing.html.twig' %}{% endif %}
+        {% include 'player/_scored_me.html.twig' %}
+        <div class="miniscore">
+            {% for t in game.teams %}
+                <div style="--team: {{ t.color }}"><span>{{ t.emoji }}</span><strong>{{ round.miniScore(t) }}</strong></div>
+                {% if loop.first %}<small>points d'épreuve</small>{% endif %}
+            {% endfor %}
+        </div>
+
+    {% elseif round.status.value == 'playing' %}
+        {% set opponent = round.opponentOf(team) %}
+        {% set foe = opponent ? round.active(opponent) : null %}
+        {% if me and me.status.value == 'active' %}
+            {% if round.readerTeam is same as(team) %}
+                <div class="my-team__emoji">🎤</div>
+                <h1 class="vote__title">À toi de lire&nbsp;!</h1>
+                <p>Lis ta blague à <b>{{ foe ? foe.player.name : 'ton adversaire' }}</b> et fais-le rire.</p>
+            {% else %}
+                <div class="my-team__emoji">🤐</div>
+                <h1 class="vote__title">Ne ris pas&nbsp;!</h1>
+                <p>Écoute <b>{{ foe ? foe.player.name : 'ton adversaire' }}</b>… et garde ton sérieux, quoi qu'il arrive.</p>
+            {% endif %}
+        {% elseif me and me.status.value == 'queued' %}
+            {% set ahead = round.queueRank(me) %}
+            <div class="my-team__emoji">⏳</div>
+            <h1 class="vote__title">En réserve</h1>
+            <p>{{ ahead == 0 ? 'Tu es le prochain à entrer en piste !' : 'Encore ' ~ ahead ~ ' joueur' ~ (ahead > 1 ? 's' : '') ~ ' avant toi.' }} Prépare ta blague !</p>
+        {% elseif me %}
+            <div class="my-team__emoji">😂</div>
+            <h1 class="vote__title">Tu as rigolé…</h1>
+            <p class="muted">Éliminé ! Encourage tes coéquipiers.</p>
+        {% else %}
+            <div class="my-team__emoji">👀</div>
+            <h1 class="vote__title">Épreuve en cours</h1>
+            <p class="muted">Tu supportes {{ team.name }}. Fais du bruit !</p>
+        {% endif %}
+
+        <div class="miniscore">
+            {% for t in game.teams %}
+                <div style="--team: {{ t.color }}"><span>{{ t.emoji }}</span><strong>{{ round.miniScore(t) }}</strong></div>
+                {% if loop.first %}<small>points d'épreuve</small>{% endif %}
+            {% endfor %}
+        </div>
+
+    {% else %}
+        {% if round.winner is same as(team) %}
+            <div class="my-team__emoji">🏆</div>
+            <h1 class="vote__title">Victoire&nbsp;!</h1>
+            <p>+{{ round.teamPoints }} points pour {{ team.name }}.</p>
+        {% elseif round.winner %}
+            <div class="my-team__emoji">😤</div>
+            <h1 class="vote__title">Perdu…</h1>
+            <p class="muted">{{ round.winner.name }} remporte l'épreuve. Revanche à la prochaine&nbsp;!</p>
+        {% else %}
+            <div class="my-team__emoji">🤝</div>
+            <h1 class="vote__title">Égalité&nbsp;!</h1>
+        {% endif %}
+        <div class="my-team__score"><strong>{{ team.score }}</strong><small>points d'équipe</small></div>
+    {% endif %}
+</section>

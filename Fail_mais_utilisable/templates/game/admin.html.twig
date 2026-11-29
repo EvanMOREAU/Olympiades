@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Écran de jeu · {{ game.name }}{% endblock %}
+{% block body_class %}tv{% endblock %}
+{% block nav_actions %}<span class="pill pill--live">● En direct</span>{% endblock %}
+
+{% block body %}
+<main class="container tv-layout">
+    <header class="tv-head">
+        <div>
+            <p class="eyebrow">Écran de jeu</p>
+            <h1 class="tv-title">{{ game.name }}</h1>
+        </div>
+        <div class="join-box">
+            <p class="join-box__label">Rejoins la partie sur ton téléphone</p>
+            <p class="join-box__url">{{ joinUrl }}</p>
+            <div class="code-tiles" aria-label="Code de la partie {{ game.code }}">
+                {% for letter in game.code|split('') %}<span>{{ letter }}</span>{% endfor %}
+            </div>
+        </div>
+    </header>
+
+    <section id="panel" data-live-url="{{ path('game_admin_panel', {code: game.code, key: game.adminKey}) }}">
+        {% include 'game/_admin_panel.html.twig' %}
+    </section>
+</main>
+{% endblock %}

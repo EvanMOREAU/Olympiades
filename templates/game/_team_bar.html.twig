@@ -1,0 +1,11 @@
+{# Barre compacte des points d'équipe, visible pendant une épreuve. #}
+<div class="teambar">
+    {% for team in game.teams %}
+        <div class="teambar__item" style="--team: {{ team.color }}">
+            <span>{{ team.emoji }}</span>
+            <b>{{ team.name }}</b>
+            <strong>{{ team.score }}<small> pts</small></strong>
+        </div>
+        {% if loop.first %}<span class="teambar__vs">VS</span>{% endif %}
+    {% endfor %}
+</div>

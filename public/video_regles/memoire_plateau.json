@@ -1,0 +1,36 @@
+{
+  "src": "/video_regles/memoire_plateau.mp4",
+  "sound": true,
+  "narration": [
+    {
+      "at": 0.4,
+      "text": "La mémoire du plateau. Voici les règles.",
+      "audio": "/video_regles/memoire_plateau-1.mp3"
+    },
+    {
+      "at": 4.4,
+      "text": "Un plateau est garni d'objets, disposés d'une certaine manière. On en prend une photo.",
+      "audio": "/video_regles/memoire_plateau-2.mp3"
+    },
+    {
+      "at": 12.4,
+      "text": "Puis on retire tous les objets, et on les pose à côté.",
+      "audio": "/video_regles/memoire_plateau-3.mp3"
+    },
+    {
+      "at": 20.4,
+      "text": "Chaque équipe doit replacer les objets comme ils l'étaient à l'origine.",
+      "audio": "/video_regles/memoire_plateau-4.mp3"
+    },
+    {
+      "at": 28.4,
+      "text": "L'équipe dont le plateau est le plus proche, avec le plus d'objets bien placés, remporte la manche.",
+      "audio": "/video_regles/memoire_plateau-5.mp3"
+    },
+    {
+      "at": 35.4,
+      "text": "À vous de jouer !",
+      "audio": "/video_regles/memoire_plateau-6.mp3"
+    }
+  ]
+}

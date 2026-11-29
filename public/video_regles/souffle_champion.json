@@ -1,0 +1,31 @@
+{
+  "src": "/video_regles/souffle_champion.mp4",
+  "sound": true,
+  "narration": [
+    {
+      "at": 0.4,
+      "text": "Le souffle du champion. Voici les règles.",
+      "audio": "/video_regles/souffle_champion-1.mp3"
+    },
+    {
+      "at": 4.4,
+      "text": "Il vous faut des balles de ping-pong, et des gobelets placés à quelques centimètres.",
+      "audio": "/video_regles/souffle_champion-2.mp3"
+    },
+    {
+      "at": 11.4,
+      "text": "Chaque joueur doit faire avancer une balle en soufflant dessus, pour qu'elle entre dans un gobelet. Pas de main !",
+      "audio": "/video_regles/souffle_champion-3.mp3"
+    },
+    {
+      "at": 20.4,
+      "text": "L'équipe qui réussit le plus de tirs en une minute gagne.",
+      "audio": "/video_regles/souffle_champion-4.mp3"
+    },
+    {
+      "at": 28.4,
+      "text": "À vous de jouer !",
+      "audio": "/video_regles/souffle_champion-5.mp3"
+    }
+  ]
+}

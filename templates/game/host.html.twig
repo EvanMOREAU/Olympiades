@@ -1,0 +1,36 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ game.name }} · Écran de jeu{% endblock %}
+{% block body_class %}tv{% endblock %}
+
+{% block header %}
+<header class="topbar topbar--tv">
+    <a href="{{ path('home') }}" class="brand" aria-label="Accueil">
+        <span class="brand__medal">104</span>
+        <span class="brand__text">{{ game.name }}</span>
+    </a>
+    <div class="code-chip" title="Code de la partie">
+        <small>Code</small><strong>{{ game.code }}</strong>
+    </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<div class="host"
+     data-controller="poll host"
+     data-poll-url-value="{{ path('game_host_panel', {code: game.code}) }}"
+     data-poll-interval-value="500"
+     data-poll-version-value="{{ game.version }}"
+     data-poll-heartbeat-value="true"
+     data-poll-gone-url-value="{{ path('home') }}"
+     data-host-base-value="{{ path('game_host', {code: game.code}) | replace({'/ecran': '/admin'}) }}"
+     data-host-csrf-value="{{ admin_csrf }}">
+    <div data-poll-target="content">
+        {% include 'game/_host_panel.html.twig' %}
+    </div>
+    <button type="button" class="sound-toggle" data-controller="sound" data-action="sound#toggle" aria-label="Activer ou couper le son">🔊</button>
+    <div class="toast" data-host-target="toast" role="status" aria-live="polite" hidden></div>
+</div>
+{% endblock %}
+
+{% block footer %}{% endblock %}

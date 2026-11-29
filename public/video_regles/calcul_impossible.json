@@ -1,0 +1,36 @@
+{
+  "src": "/video_regles/calcul_impossible.mp4",
+  "sound": true,
+  "narration": [
+    {
+      "at": 0.4,
+      "text": "Le calcul impossible. Voici les règles.",
+      "audio": "/video_regles/calcul_impossible-1.mp3"
+    },
+    {
+      "at": 4.4,
+      "text": "L'arbitre annonce un nombre cible, et quelques chiffres.",
+      "audio": "/video_regles/calcul_impossible-2.mp3"
+    },
+    {
+      "at": 13.4,
+      "text": "Chaque équipe doit trouver une opération, avec ces chiffres, qui donne exactement le nombre cible.",
+      "audio": "/video_regles/calcul_impossible-3.mp3"
+    },
+    {
+      "at": 21.4,
+      "text": "La première équipe qui donne une bonne opération…",
+      "audio": "/video_regles/calcul_impossible-4.mp3"
+    },
+    {
+      "at": 30.4,
+      "text": "…marque le point !",
+      "audio": "/video_regles/calcul_impossible-5.mp3"
+    },
+    {
+      "at": 37.4,
+      "text": "À vous de jouer !",
+      "audio": "/video_regles/calcul_impossible-6.mp3"
+    }
+  ]
+}

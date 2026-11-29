@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Créer une partie · Olympiades{% endblock %}
+
+{% block body %}
+<main class="container narrow">
+    <section class="card card--glow form-card">
+        <p class="eyebrow">Nouvelle partie</p>
+        <h1 class="page-title">Prépare l'arène</h1>
+        <p class="muted">Tu obtiens un code à partager et l'écran de jeu à afficher sur la télé.</p>
+
+        <form method="post" class="form">
+            <label class="field">
+                <span class="field__label">Nom de la partie</span>
+                <input class="input" type="text" name="name" maxlength="80" value="Les Olympiades des 104 ans" required>
+            </label>
+            <button class="btn btn--gold btn--lg btn--block" type="submit">Lancer la salle d'attente</button>
+        </form>
+    </section>
+</main>
+{% endblock %}

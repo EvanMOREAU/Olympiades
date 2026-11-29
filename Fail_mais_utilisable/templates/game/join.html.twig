@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Rejoindre une partie · Olympiades{% endblock %}
+
+{% block body %}
+<main class="container narrow">
+    <section class="card card--glow form-card">
+        <p class="eyebrow">Rejoindre</p>
+        <h1 class="page-title">Entre dans l'arène</h1>
+
+        <form method="post" class="form">
+            <label class="field">
+                <span class="field__label">Code de la partie</span>
+                <input class="input input--code" type="text" name="code" value="{{ code }}" maxlength="8"
+                       placeholder="ABCDE" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+            </label>
+            <label class="field">
+                <span class="field__label">Ton pseudo</span>
+                <input class="input" type="text" name="name" value="{{ name }}" minlength="2" maxlength="20"
+                       placeholder="Ex : Champion du canapé" autocomplete="nickname" {{ code ? 'autofocus' }} required>
+            </label>
+            <button class="btn btn--gold btn--lg btn--block" type="submit">Rejoindre</button>
+        </form>
+    </section>
+</main>
+{% endblock %}

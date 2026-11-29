@@ -1,0 +1,53 @@
+{# Doublage express : l'organisateur enregistre la voix de chaque joueur par-dessus sa scène (micro de l'écran de jeu). Variables : game, round. #}
+{% set dub = round.dub %}
+{% set videos = dub_videos() %}
+<section class="dubbing" data-controller="dubbing"
+         data-dubbing-videos-value="{{ videos|json_encode|e('html_attr') }}"
+         data-dubbing-audio-url-value="{{ path('game_host', {code: game.code}) }}/doublage">
+    <header class="dubbing__head">
+        <h2>🎙 Doublages</h2>
+        <p class="muted small">Chaque joueur reçoit sa scène et enregistre sa voix depuis son téléphone. Ici, tu suis qui a terminé, tu peux changer une scène ou enregistrer à sa place (micro de cet ordinateur), puis projeter les doublages pour le vote du public.</p>
+    </header>
+
+    <div class="dubbing__teams">
+        {% for team in game.teams %}
+            <article class="dubbing__team" style="--team: {{ team.color }}">
+                <h3>{{ team.emoji }} {{ team.name }}</h3>
+                {% for p in round.lineup(team)|filter(p => p.status.value != 'eliminated') %}
+                    {% set pid = p.player.id %}
+                    {% set videoId = dub.videos[pid] ?? null %}
+                    {% set take = dub.takes[pid] ?? null %}
+                    <div class="dubbing__row">
+                        <strong class="dubbing__who">{{ p.player.name }}</strong>
+                        <select class="dubbing__select" aria-label="Scène de {{ p.player.name }}"
+                                data-action="change->dubbing#choose" data-dubbing-player-param="{{ pid }}">
+                            <option value="">🎲 Scène au hasard</option>
+                            {% for v in videos %}
+                                <option value="{{ v.id }}" {{ v.id == videoId ? 'selected' : '' }}>{{ v.label }}</option>
+                            {% endfor %}
+                        </select>
+                        <span class="dubbing__status {{ take ? 'is-done' : '' }}">{{ take ? '✅ Enregistré' : '⏳ À enregistrer' }}</span>
+                        <span class="dubbing__buttons">
+                            <button type="button" class="btn btn--small btn--gold" data-action="dubbing#record"
+                                    data-dubbing-player-param="{{ pid }}" data-dubbing-name-param="{{ p.player.name }}" data-dubbing-team-param="{{ team.name }}">{{ take ? '🔁 Refaire ici' : '🎙 Enregistrer ici' }}</button>
+                            {% if take %}
+                                <button type="button" class="btn btn--small" data-action="dubbing#review"
+                                        data-dubbing-player-param="{{ pid }}" data-dubbing-name-param="{{ p.player.name }}" data-dubbing-team-param="{{ team.name }}" data-dubbing-video-param="{{ videoId }}">▶ Revoir</button>
+                            {% endif %}
+                        </span>
+                    </div>
+                {% else %}
+                    <p class="muted small">Aucun joueur en lice.</p>
+                {% endfor %}
+            </article>
+        {% endfor %}
+    </div>
+
+    {% set queue = dub_playlist(round) %}
+    {% if queue %}
+        <p class="dubbing__show">
+            <button type="button" class="btn btn--gold btn--lg" data-action="dubbing#show"
+                    data-dubbing-queue-param="{{ queue|json_encode|e('html_attr') }}">🎞 Projeter les doublages ({{ queue|length }})</button>
+        </p>
+    {% endif %}
+</section>

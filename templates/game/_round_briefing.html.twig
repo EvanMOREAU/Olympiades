@@ -1,0 +1,50 @@
+{% include 'game/_team_bar.html.twig' %}
+
+<div class="round-head">
+    <p class="kicker">Épreuve n°{{ round.number }} · {{ round.teamPoints }} points d'équipe en jeu</p>
+    <h1 class="display">{{ round.type.emoji }} {{ round.type.label }}</h1>
+</div>
+
+{% set clip = round.type.video %}
+{% set v = round.video %}
+{% if clip and v and v.on %}
+    {# Fenêtre modale : posée par-dessus les règles pendant la vidéo, se ferme d'elle-même à la fin. #}
+    <div data-controller="video" data-video-narration-value="{{ clip.narration|json_encode|e('html_attr') }}"
+         data-video-at-value="{{ v.at }}" data-video-on-value="true" data-video-now-value="{{ 'now'|date('U') }}"
+         data-video-sound-value="{{ clip.sound|default(false) ? 'true' : 'false' }}">
+        <div class="video-modal" data-morph-skip data-video-target="modal" hidden role="dialog" aria-label="Vidéo des règles">
+            <div class="video-modal__box">
+                <video data-video-target="player" src="{{ clip.src }}" muted playsinline preload="auto"></video>
+                <p class="video-modal__hint" data-video-target="hint" hidden>🔇 Clique une fois sur cet écran pour activer la voix</p>
+            </div>
+        </div>
+    </div>
+{% endif %}
+
+<div class="briefing">
+    <section class="card">
+        <h2 class="card__title">Les règles</h2>
+        <ol class="rules">
+            {% for rule in round.type.rules %}<li>{{ rule }}</li>{% endfor %}
+        </ol>
+    </section>
+
+    <section class="card">
+        <h2 class="card__title">Sur le terrain</h2>
+        <p class="referee-tag">🧑‍⚖️ {{ round.referees|length > 1 ? 'Arbitres' : 'Arbitre' }} : <b>{{ round.referees|map(r => r.name)|join(' et ') }}</b> <small>(les arbitres jouent aussi, leur téléphone sert à juger)</small></p>
+        <div class="lineups">
+            {% for team in game.teams %}
+                <div class="lineup" style="--team: {{ team.color }}">
+                    <h3>{{ team.emoji }} {{ team.name }}</h3>
+                    <ol>
+                        {% for p in round.lineup(team) %}
+                            <li><span class="pill" style="--hue: {{ (p.player.id * 47) % 360 }}">{{ p.player.initial }}</span>{{ p.player.name }}{% if loop.first and round.type.duel %} <em>joue en premier</em>{% endif %}</li>
+                        {% endfor %}
+                    </ol>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+
+<p class="muted upcoming">L'arbitre donne le coup d'envoi depuis son téléphone.</p>

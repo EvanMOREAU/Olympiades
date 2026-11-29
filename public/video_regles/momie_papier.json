@@ -1,0 +1,31 @@
+{
+  "src": "/video_regles/momie_papier.mp4",
+  "sound": true,
+  "narration": [
+    {
+      "at": 0.4,
+      "text": "Le challenge du papier toilette. Voici les règles.",
+      "audio": "/video_regles/momie_papier-1.mp3"
+    },
+    {
+      "at": 4.4,
+      "text": "Chaque équipe désigne un volontaire qui devient la momie.",
+      "audio": "/video_regles/momie_papier-2.mp3"
+    },
+    {
+      "at": 12.4,
+      "text": "Les autres doivent l'enrouler entièrement de papier toilette, en soixante secondes.",
+      "audio": "/video_regles/momie_papier-3.mp3"
+    },
+    {
+      "at": 21.4,
+      "text": "Le résultat le plus réussi et le plus drôle remporte le point.",
+      "audio": "/video_regles/momie_papier-4.mp3"
+    },
+    {
+      "at": 29.4,
+      "text": "À vous de jouer !",
+      "audio": "/video_regles/momie_papier-5.mp3"
+    }
+  ]
+}

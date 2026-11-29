@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ game.name }} · Mon équipe{% endblock %}
+{% block body_class %}phone{% endblock %}
+
+{% block header %}
+<header class="topbar topbar--phone">
+    <span class="brand"><span class="brand__medal">104</span><span class="brand__text">{{ game.name }}</span></span>
+</header>
+{% endblock %}
+
+{% block content %}
+<div data-controller="poll vote referee"
+     data-vote-url-value="{{ path('player_vote', {code: game.code}) }}"
+     data-referee-url-value="/j/{{ game.code }}/arbitre"
+     data-poll-url-value="{{ path('player_panel', {code: game.code}) }}"
+     data-poll-interval-value="700"
+     data-poll-version-value="{{ game.version }}"
+     data-poll-gone-url-value="{{ path('player_join', {code: game.code}) }}">
+    <div data-poll-target="content">
+        {% include 'player/_panel.html.twig' %}
+    </div>
+    <div class="toast" data-vote-target="toast" data-referee-target="toast" role="status" aria-live="polite" hidden></div>
+</div>
+{% endblock %}
+
+{% block footer %}{% endblock %}

@@ -1,0 +1,6 @@
+{# Réglage du nombre maximum de joueurs (organisateur). #}
+<span class="capacity" title="Nombre maximum de joueurs">
+    <button type="button" class="stepper" aria-label="Moins de places" data-action="host#capacity" data-host-value-param="{{ game.maxPlayers - 1 }}" {{ game.maxPlayers <= game.players|length ? 'disabled' : '' }}>−</button>
+    <b>{{ game.maxPlayers }}</b> max
+    <button type="button" class="stepper" aria-label="Plus de places" data-action="host#capacity" data-host-value-param="{{ game.maxPlayers + 1 }}" {{ game.maxPlayers >= constant('App\\Entity\\Game::MAX_PLAYERS_LIMIT') ? 'disabled' : '' }}>+</button>
+</span>

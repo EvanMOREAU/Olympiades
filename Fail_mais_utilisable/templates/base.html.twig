@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0a0618">
+    <title>{% block title %}Les Olympiades des 104 ans{% endblock %}</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏅</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
+    {% block importmap %}{{ importmap('app') }}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    <header class="nav">
+        <a class="brand" href="{{ path('app_home') }}">
+            <span class="brand__medal">104</span>
+            <span class="brand__text">Olympiades</span>
+        </a>
+        {% block nav_actions %}
+            <nav class="nav__links">
+                <a class="btn btn--ghost btn--sm" href="{{ path('game_join') }}">Rejoindre</a>
+                <a class="btn btn--gold btn--sm" href="{{ path('game_new') }}">Créer une partie</a>
+            </nav>
+        {% endblock %}
+    </header>
+
+    {% for message in app.flashes('error') %}
+        <div class="flash flash--error" role="alert">{{ message }}</div>
+    {% endfor %}
+    {% for message in app.flashes('success') %}
+        <div class="flash flash--success" role="status">{{ message }}</div>
+    {% endfor %}
+
+    {% block body %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,33 @@
+{% set team = player.team %}
+
+{% if game.status.value == 'lobby' %}
+    <div class="card waiting">
+        <div class="pulse" aria-hidden="true"></div>
+        <h2>Tu es dans la place&nbsp;!</h2>
+        <p class="muted">L'organisateur va former les équipes. Garde cet écran ouvert.</p>
+        <p class="waiting__count"><b>{{ game.players|length }}</b> joueur{{ game.players|length > 1 ? 's' }} prêt{{ game.players|length > 1 ? 's' }}</p>
+    </div>
+{% elseif team is null %}
+    <div class="card waiting">
+        <div class="pulse" aria-hidden="true"></div>
+        <h2>On te trouve une équipe…</h2>
+        <p class="muted">L'organisateur te place dans l'équipe idéale.</p>
+    </div>
+{% else %}
+    <article class="team team--hero" style="--team: {{ team.color }}">
+        <p class="eyebrow">Ton équipe</p>
+        <h2 class="team__name">{{ team.name }}</h2>
+        {% if game.status.value == 'running' %}
+            <p class="team__status">Les Olympiades sont lancées, regarde la télé !</p>
+        {% else %}
+            <p class="team__status">Le coup d'envoi arrive bientôt…</p>
+        {% endif %}
+        <ul class="members">
+            {% for mate in team.players %}
+                <li class="member {{ mate.id == player.id ? 'member--me' }}">
+                    {{ mate.name }}{% if mate.id == player.id %} <small>(toi)</small>{% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    </article>
+{% endif %}

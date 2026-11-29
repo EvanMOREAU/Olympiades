@@ -1,0 +1,41 @@
+{
+  "src": "/video_regles/jokes_of_tonton.mp4",
+  "sound": true,
+  "narration": [
+    {
+      "at": 0.4,
+      "text": "Les blagues de tonton. Voici les règles.",
+      "audio": "/video_regles/jokes_of_tonton-1.mp3"
+    },
+    {
+      "at": 4.4,
+      "text": "Deux équipes, face à face : un joueur contre un joueur.",
+      "audio": "/video_regles/jokes_of_tonton-2.mp3"
+    },
+    {
+      "at": 12.4,
+      "text": "À tour de rôle, un joueur lit sa blague à l'adversaire d'en face. L'adversaire doit garder son sérieux !",
+      "audio": "/video_regles/jokes_of_tonton-3.mp3"
+    },
+    {
+      "at": 21.4,
+      "text": "S'il rigole, il est éliminé.",
+      "audio": "/video_regles/jokes_of_tonton-4.mp3"
+    },
+    {
+      "at": 29.4,
+      "text": "Un coéquipier prend sa place, et l'autre équipe marque un point.",
+      "audio": "/video_regles/jokes_of_tonton-5.mp3"
+    },
+    {
+      "at": 37.4,
+      "text": "Quand une équipe n'a plus de joueur, l'autre remporte l'épreuve et les points d'équipe.",
+      "audio": "/video_regles/jokes_of_tonton-6.mp3"
+    },
+    {
+      "at": 44.4,
+      "text": "À vous de jouer !",
+      "audio": "/video_regles/jokes_of_tonton-7.mp3"
+    }
+  ]
+}

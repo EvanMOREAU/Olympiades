@@ -1,0 +1,52 @@
+{# Épreuve « à points » (tout sauf les blagues de tonton) : l'arbitre compte les points sur son téléphone. #}
+{% include 'game/_team_bar.html.twig' %}
+
+<div class="round-head">
+    <p class="kicker">Épreuve n°{{ round.number }} · {{ round.teamPoints }} points d'équipe en jeu · 🧑‍⚖️ {{ round.referees|length > 1 ? 'Arbitres' : 'Arbitre' }} : {{ round.referees|map(r => r.name)|join(' et ') }}</p>
+    <h1 class="display">{{ round.type.emoji }} {{ round.type.label }}</h1>
+    <p class="muted">{{ round.type.tagline }}</p>
+</div>
+
+{% include 'game/_timer.html.twig' with {tv: true} %}
+{% if round.type.cardMode == 'all' and round.card('all') %}
+    <div class="pubcard"><p class="kicker">{{ round.type.deckLabel }}</p>{% include 'player/_card.html.twig' with {card: round.card('all'), hint: false} %}</div>
+{% endif %}
+
+<div class="duel">
+    {% for team in game.teams %}
+        <article class="fighter is-reading" style="--team: {{ team.color }}">
+            <header>
+                <span>{{ team.emoji }} {{ team.name }}</span>
+                <small>points d'épreuve</small>
+                <div class="fighter__score">{{ round.miniScore(team) }}</div>
+            </header>
+            {% set actor = round.actor(team) %}
+            {% if round.type.hasTurns and actor %}
+                <div class="fighter__player">
+                    <span class="fighter__avatar" style="--hue: {{ (actor.player.id * 47) % 360 }}">{{ actor.player.initial }}</span>
+                    <strong>{{ actor.player.name }}</strong>
+                    <span class="fighter__role">🎯 {{ round.type.actorLabel }}</span>
+                </div>
+            {% endif %}
+            <div class="fighter__bench">
+                <small>Sur le terrain</small>
+                <div class="chips">
+                    {% for p in round.lineup(team) %}
+                        <span class="chip chip--static {{ round.type.hasTurns and actor is same as(p) ? 'is-on' : '' }}" style="--hue: {{ (p.player.id * 47) % 360 }}"><span class="chip__avatar">{{ p.player.initial }}</span><span class="chip__name">{{ p.player.name }}</span></span>
+                    {% endfor %}
+                </div>
+            </div>
+        </article>
+        {% if loop.first %}<div class="duel__vs">VS</div>{% endif %}
+    {% endfor %}
+</div>
+
+{% if round.type.value == 'doublage_express' %}
+    {% include 'game/_dubbing.html.twig' %}
+{% endif %}
+
+<div class="round-foot">
+    <ul class="log">
+        {% for event in round.freshEvents(7) %}<li style="--age: {{ event.age }}s">{{ event.message }}</li>{% endfor %}
+    </ul>
+</div>

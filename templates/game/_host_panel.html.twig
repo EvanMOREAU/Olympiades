@@ -1,0 +1,232 @@
+{# Panneau rafraîchi automatiquement toutes les 2,5 s sur l'écran de la télé. #}
+{% set status = game.status.value %}
+{% set players = game.players %}
+{% set max = game.maxPlayers %}
+
+{% macro chip(player, teams, mode, isRef = false) %}
+    <div class="chip" draggable="{{ mode == 'teams' ? 'true' : 'false' }}"
+         style="--hue: {{ (player.id * 47) % 360 }}"
+         data-player-id="{{ player.id }}"
+         data-action="dragstart->host#dragStart dragend->host#dragEnd">
+        <span class="chip__avatar">{{ player.initial }}</span>
+        <span class="chip__name">{{ player.name }}</span>
+        {% if isRef %}<span class="chip__ref" title="Arbitre de la soirée">⚖️</span>{% endif %}
+        {% if mode == 'teams' %}
+            <span class="chip__moves">
+                {% for team in teams %}
+                    {% if player.team is not same as(team) %}
+                        <button type="button" class="dot" style="--c: {{ team.color }}" title="Envoyer chez {{ team.name }}"
+                                data-action="host#movePlayer" data-host-player-param="{{ player.id }}" data-host-team-param="{{ team.id }}">{{ team.emoji }}</button>
+                    {% endif %}
+                {% endfor %}
+                <button type="button" class="dot dot--ref {{ isRef ? 'is-on' : '' }}" title="{{ isRef ? 'Retirer le rôle d\'arbitre de ' ~ player.name : 'Faire de ' ~ player.name ~ ' un arbitre' }}"
+                        data-action="host#movePlayer" data-host-player-param="{{ player.id }}" data-host-team-param="referee">⚖️</button>
+            </span>
+        {% endif %}
+        <button type="button" class="chip__kick" title="Exclure {{ player.name }}"
+                data-action="host#kick" data-host-player-param="{{ player.id }}" data-host-name-param="{{ player.name }}">×</button>
+    </div>
+{% endmacro %}
+
+{% import _self as ui %}
+
+{% if status == 'lobby' %}
+    <div class="lobby">
+        <section class="join-card card card--glow">
+            <p class="kicker">Rejoins la partie</p>
+            <div class="join-card__qr">{{ qr_svg|raw }}</div>
+            <div class="join-card__code" aria-label="Code de la partie">
+                {% for letter in game.code|split('') %}<span>{{ letter }}</span>{% endfor %}
+            </div>
+            <p class="join-card__url">{{ join_url|replace({'https://': '', 'http://': ''}) }}</p>
+            <p class="muted small">Scanne le QR code avec ton téléphone<br>ou saisis le code sur le site.</p>
+        </section>
+
+        <section class="roster card">
+            <header class="roster__head">
+                <h2>Joueurs <span class="count" data-flip>{{ players|length }}</span><small>/ {{ max }}</small></h2>
+                {% include 'game/_capacity.html.twig' %}
+                <button type="button" class="btn btn--gold btn--lg" data-action="host#post" data-host-path-param="/equipes"
+                        {{ players|length < 2 ? 'disabled' : '' }}>⚔️&nbsp; Former les équipes</button>
+            </header>
+            {% if players is empty %}
+                <div class="empty">
+                    <div class="empty__pulse">📱</div>
+                    <p>En attente des premiers joueurs…</p>
+                </div>
+            {% else %}
+                <div class="chips">
+                    {% for player in players %}{{ ui.chip(player, [], 'lobby') }}{% endfor %}
+                </div>
+                {% if players|length < 2 %}<p class="muted small">Il faut au moins 2 joueurs pour former les équipes.</p>{% endif %}
+            {% endif %}
+        </section>
+    </div>
+
+{% elseif status == 'teams' %}
+    <div class="teams-head">
+        <div>
+            <p class="kicker">Composition des équipes</p>
+            <h1 class="display">Équilibrez les équipes</h1>
+            <p class="muted">Glisse-dépose les joueurs d'une équipe à l'autre, ou utilise les pastilles. Désigne l'arbitre (⚖️) et règle le programme avant de lancer.</p>
+        </div>
+        <div class="teams-head__actions">
+            {% include 'game/_capacity.html.twig' %}
+            <button type="button" class="btn btn--ghost" data-action="host#post" data-host-path-param="/melanger">🎲 Mélanger</button>
+            <button type="button" class="btn btn--ghost" data-action="host#post" data-host-path-param="/rouvrir"
+                    data-host-confirm-param="Ré-ouvrir les inscriptions ? Les équipes seront défaites.">↩ Ré-ouvrir les inscriptions</button>
+            {% set blocker = not game.referees ? 'Désigne au moins un arbitre (⚖️)' : (game.unassignedPlayers is not empty ? 'Certains joueurs n\'ont pas d\'équipe' : (game.program is empty ? 'Programme vide' : null)) %}
+            <button type="button" class="btn btn--gold btn--lg" data-action="host#post" data-host-path-param="/lancer"
+                    {{ blocker ? 'disabled' : '' }} {{ blocker ? 'title="' ~ blocker ~ '"' : '' }}>🔥&nbsp; Lancer les Olympiades</button>
+            {% if blocker %}<small class="muted blocker">{{ blocker }}</small>{% endif %}
+        </div>
+    </div>
+
+    <div class="teams-board">
+        {% for team in game.teams %}
+            <section class="team" style="--team: {{ team.color }}"
+                     data-team-id="{{ team.id }}"
+                     data-action="dragover->host#dragOver dragleave->host#dragLeave drop->host#drop">
+                <header class="team__head">
+                    <span class="team__emoji">{{ team.emoji }}</span>
+                    <input class="team__name" value="{{ team.name }}" maxlength="30" aria-label="Nom de l'équipe"
+                           data-action="focus->host#pause blur->host#renameTeam keydown.enter->host#renameTeam"
+                           data-host-team-param="{{ team.id }}">
+                    <span class="team__count {{ team.players|length > game.teamSize ? 'is-over' : '' }}">{{ team.players|length }}<small>/{{ game.teamSize }}</small></span>
+                </header>
+                <div class="chips chips--team">
+                    {% for player in team.players %}{{ ui.chip(player, game.teams, 'teams', player.referee) }}{% endfor %}
+                    {% if team.players is empty %}<p class="muted small">Dépose des joueurs ici</p>{% endif %}
+                </div>
+            </section>
+        {% endfor %}
+    </div>
+
+    <div class="teams-extra">
+        <section class="team team--referee">
+            <header class="team__head">
+                <span class="team__emoji">🧑‍⚖️</span>
+                <span class="team__title">Arbitres</span>
+            </header>
+            {% for ref in game.referees %}
+                <p class="referee-card"><span class="pill" style="--hue: {{ (ref.id * 47) % 360 }}">{{ ref.initial }}</span>
+                    <b>{{ ref.name }}</b>
+                    <small>{{ ref.team ? ref.team.emoji ~ ' ' ~ ref.team.name : 'sans équipe' }}
+                        {% if game.referees|length > 1 %} · surveille {{ game.watchedTeams(ref)|map(t => t.emoji)|join(' ') }}{% endif %}</small></p>
+            {% else %}
+                <p class="muted">Personne pour l'instant : clique sur ⚖️ à côté du nom d'un joueur.</p>
+            {% endfor %}
+            <p class="muted small">Deux arbitres au maximum, de préférence un par équipe : chacun surveille l'équipe adverse et ne donne des points qu'à elle. Un arbitre est d'abord un joueur : il joue les épreuves comme les autres.</p>
+        </section>
+
+        <section class="team team--program">
+            <header class="team__head">
+                <span class="team__emoji">📋</span>
+                <span class="team__title">Programme de la soirée</span>
+            </header>
+            <div class="seg" role="group" aria-label="Ordre des épreuves">
+                <button type="button" class="seg__btn {{ game.programMode == 'ordered' ? 'is-on' : '' }}"
+                        data-action="host#program" data-host-op-param="mode" data-host-mode-param="ordered">📋 Ordre choisi</button>
+                <button type="button" class="seg__btn {{ game.programMode == 'random' ? 'is-on' : '' }}"
+                        data-action="host#program" data-host-op-param="mode" data-host-mode-param="random">🎲 Ordre aléatoire</button>
+            </div>
+            <ol class="program">
+                {% for mini in game.program %}
+                    <li>
+                        <span class="program__n">{{ loop.index }}</span>
+                        <span class="program__name">{{ mini.emoji }} {{ mini.label }}</span>
+                        {% if game.programMode == 'ordered' %}
+                            <button type="button" class="mini-btn" title="Monter" {{ loop.first ? 'disabled' : '' }}
+                                    data-action="host#program" data-host-op-param="monter" data-host-index-param="{{ loop.index0 }}">▲</button>
+                            <button type="button" class="mini-btn" title="Descendre" {{ loop.last ? 'disabled' : '' }}
+                                    data-action="host#program" data-host-op-param="descendre" data-host-index-param="{{ loop.index0 }}">▼</button>
+                        {% endif %}
+                        <button type="button" class="mini-btn mini-btn--del" title="Retirer"
+                                data-action="host#program" data-host-op-param="retirer" data-host-index-param="{{ loop.index0 }}">✕</button>
+                    </li>
+                {% else %}
+                    <li class="muted small">Aucune épreuve : ajoutes-en une.</li>
+                {% endfor %}
+            </ol>
+            {% if game.programMode == 'random' %}<p class="muted small">L'ordre sera tiré au sort au lancement et restera secret jusqu'à chaque épreuve.</p>{% endif %}
+            <div class="program__add">
+                {% for mini in enum_cases('App\\Enum\\MiniGame') %}
+                    <button type="button" class="btn btn--ghost btn--small" data-action="host#program" data-host-op-param="ajouter" data-host-type-param="{{ mini.value }}">➕ {{ mini.emoji }} {{ mini.label }}</button>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+
+    {% if game.unassignedPlayers is not empty %}
+        <section class="team team--none" data-team-id="none" data-action="dragover->host#dragOver dragleave->host#dragLeave drop->host#drop">
+            <header class="team__head"><span class="team__emoji">🧍</span><span class="team__title">Sans équipe</span></header>
+            <div class="chips chips--team">
+                {% for player in game.unassignedPlayers %}{{ ui.chip(player, game.teams, 'teams', player.referee) }}{% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
+    <aside class="late-join">
+        <span>Un retardataire ? Code <b>{{ game.code }}</b> · {{ join_url|replace({'https://': '', 'http://': ''}) }}</span>
+    </aside>
+
+{% elseif status == 'naming' %}
+    {% set names = constant('App\\Service\\TeamNames::ALL') %}
+    {% set emojis = constant('App\\Service\\TeamNames::EMOJIS') %}
+    <div class="teams-head">
+        <div>
+            <p class="kicker">{{ game.status.label }}</p>
+            <h1 class="display">Quel sera votre nom&nbsp;?</h1>
+            <p class="muted">Sur ton téléphone, vote pour {{ constant('App\\Service\\TeamNames::VOTES_PER_PLAYER') }} noms que tu aimes. Le plus voté de chaque équipe devient son nom officiel.</p>
+        </div>
+        <div class="teams-head__actions">
+            <button type="button" class="btn btn--gold btn--lg" data-action="host#post" data-host-path-param="/noms">✅&nbsp; Valider les noms</button>
+        </div>
+    </div>
+
+    <div class="teams-board">
+        {% for team in game.teams %}
+            {% set byName = team.votesByName %}
+            {% set top = max(team.voteCounts) %}
+            <section class="team" style="--team: {{ team.color }}">
+                <header class="team__head">
+                    <span class="team__emoji">{{ team.emoji }}</span>
+                    <span class="team__title">{{ team.name }}</span>
+                    <span class="team__count">{{ team.votersCount }}<small>/{{ team.players|length }} ont voté</small></span>
+                </header>
+                <ul class="names">
+                    {% for name in names %}
+                        {% set voters = byName[name] %}
+                        <li class="name-row {{ voters|length > 0 and voters|length == top ? 'is-top' : '' }}">
+                            <span class="name-row__label">{{ emojis[name] }} {{ name }}</span>
+                            <span class="pills">
+                                {% for voter in voters %}
+                                    <span class="pill" style="--hue: {{ (voter.id * 47) % 360 }}" title="{{ voter.name }}">{{ voter.initial }}</span>
+                                {% endfor %}
+                            </span>
+                            <span class="name-row__count">{{ voters|length }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% endfor %}
+    </div>
+
+
+{% elseif status == 'finished' %}
+    {% include 'game/_game_over.html.twig' %}
+
+{% else %}
+    {% set round = game.currentRound %}
+    {% if round is null %}
+        {% include 'game/_arena.html.twig' %}
+    {% elseif round.status.value == 'briefing' %}
+        {% include 'game/_round_briefing.html.twig' %}
+        {% include 'game/_host_swap.html.twig' %}
+    {% elseif round.status.value == 'playing' %}
+        {% include round.type.duel ? 'game/_round_playing.html.twig' : 'game/_round_scored.html.twig' %}
+        {% include 'game/_host_swap.html.twig' %}
+    {% else %}
+        {% include 'game/_round_finished.html.twig' %}
+    {% endif %}
+{% endif %}

@@ -1,0 +1,80 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+<div class="confetti" data-confetti aria-hidden="true"></div>
+
+<main>
+    <section class="hero container">
+        <div class="hero__copy">
+            <p class="eyebrow">Soirée d'anniversaire · Décembre</p>
+            <h1 class="hero__title">
+                Les Olympiades<br>
+                des <span class="gradient-text">104&nbsp;ans</span>
+            </h1>
+            <p class="lead">
+                Deux équipes, des mini-jeux à la chaîne et un tableau des scores qui s'enflamme en direct sur la télé.
+                Chacun rejoint la partie avec son téléphone, et que la meilleure équipe gagne.
+            </p>
+            <div class="hero__cta">
+                <a class="btn btn--gold btn--lg" href="{{ path('game_new') }}">Créer une partie</a>
+                <a class="btn btn--ghost btn--lg" href="{{ path('game_join') }}">J'ai un code</a>
+            </div>
+        </div>
+
+        <div class="hero__visual" aria-hidden="true">
+            <div class="medal">
+                <span class="medal__orbit medal__orbit--1"></span>
+                <span class="medal__orbit medal__orbit--2"></span>
+                <span class="medal__orbit medal__orbit--3"></span>
+                <div class="medal__inner">
+                    <div class="medal__num">104</div>
+                    <div class="medal__label">ans cumulés</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="stats container reveal">
+        <div class="stat"><b>2</b><span>équipes</span></div>
+        <div class="stat"><b>10</b><span>joueurs chacune</span></div>
+        <div class="stat"><b>∞</b><span>mini-jeux</span></div>
+        <div class="stat"><b>1</b><span>soirée légendaire</span></div>
+    </section>
+
+    <section class="container section" id="principe">
+        <h2 class="section__title reveal">Comment ça marche&nbsp;?</h2>
+        <div class="steps">
+            <article class="card step reveal">
+                <span class="step__num">1</span>
+                <h3>Crée la partie</h3>
+                <p>Depuis l'ordinateur branché à la télé, tu lances une partie. Un code à 5 caractères s'affiche en grand.</p>
+            </article>
+            <article class="card step reveal">
+                <span class="step__num">2</span>
+                <h3>Rejoignez-la</h3>
+                <p>Chaque invité saisit le code sur son téléphone et choisit un pseudo. La salle d'attente se remplit en direct.</p>
+            </article>
+            <article class="card step reveal">
+                <span class="step__num">3</span>
+                <h3>Affrontez-vous</h3>
+                <p>Deux équipes équilibrées, quelques joueurs par épreuve, des points à gagner et un classement qui bouge toute la soirée.</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="container section reveal">
+        <div class="card cta-join">
+            <div>
+                <h2>Tu as déjà un code&nbsp;?</h2>
+                <p class="muted">Saisis-le pour entrer dans la partie.</p>
+            </div>
+            <form class="inline-form" action="{{ path('game_join') }}" method="get">
+                <input class="input input--code" type="text" name="code" maxlength="8" placeholder="ABCDE" autocomplete="off" autocapitalize="characters" required>
+                <button class="btn btn--gold" type="submit">Go&nbsp;!</button>
+            </form>
+        </div>
+    </section>
+</main>
+
+<footer class="footer">Les Olympiades des 104 ans · Que le meilleur gagne 🏅</footer>
+{% endblock %}

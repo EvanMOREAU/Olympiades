@@ -1,0 +1,36 @@
+{
+  "src": "/video_regles/doublage_express.mp4",
+  "sound": true,
+  "narration": [
+    {
+      "at": 0.4,
+      "text": "Le doublage express. Voici les règles.",
+      "audio": "/video_regles/doublage_express-1.mp3"
+    },
+    {
+      "at": 4.4,
+      "text": "Des scènes de pub ou de films, sans le son, sont proposées.",
+      "audio": "/video_regles/doublage_express-2.mp3"
+    },
+    {
+      "at": 12.4,
+      "text": "Chaque joueur enregistre une bande-son par-dessus l'extrait, avec son téléphone.",
+      "audio": "/video_regles/doublage_express-3.mp3"
+    },
+    {
+      "at": 21.4,
+      "text": "Quand les deux équipes ont terminé, les deux vidéos doublées passent sur l'écran.",
+      "audio": "/video_regles/doublage_express-4.mp3"
+    },
+    {
+      "at": 29.4,
+      "text": "Tout le monde vote pour la meilleure prestation.",
+      "audio": "/video_regles/doublage_express-5.mp3"
+    },
+    {
+      "at": 37.4,
+      "text": "À vous de jouer !",
+      "audio": "/video_regles/doublage_express-6.mp3"
+    }
+  ]
+}

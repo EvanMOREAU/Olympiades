@@ -1,0 +1,31 @@
+{
+  "src": "/video_regles/bluff_anecdotes.mp4",
+  "sound": true,
+  "narration": [
+    {
+      "at": 0.4,
+      "text": "Le bluff des 3 anecdotes. Voici les règles.",
+      "audio": "/video_regles/bluff_anecdotes-1.mp3"
+    },
+    {
+      "at": 4.4,
+      "text": "Chaque équipe désigne un participant. Il raconte trois anecdotes : deux vraies et une inventée.",
+      "audio": "/video_regles/bluff_anecdotes-2.mp3"
+    },
+    {
+      "at": 13.4,
+      "text": "L'équipe adverse doit identifier le mensonge.",
+      "audio": "/video_regles/bluff_anecdotes-3.mp3"
+    },
+    {
+      "at": 21.4,
+      "text": "Un point à l'équipe qui démasque le mensonge, ou à celui qui a réussi à tromper tout le monde.",
+      "audio": "/video_regles/bluff_anecdotes-4.mp3"
+    },
+    {
+      "at": 29.4,
+      "text": "À vous de jouer !",
+      "audio": "/video_regles/bluff_anecdotes-5.mp3"
+    }
+  ]
+}

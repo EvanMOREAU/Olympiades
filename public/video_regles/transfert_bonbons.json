@@ -1,0 +1,36 @@
+{
+  "src": "/video_regles/transfert_bonbons.mp4",
+  "sound": true,
+  "narration": [
+    {
+      "at": 0.4,
+      "text": "Le transfert de bonbons. Voici les règles.",
+      "audio": "/video_regles/transfert_bonbons-1.mp3"
+    },
+    {
+      "at": 4.4,
+      "text": "Il vous faut deux bols, des bonbons, et deux paires de baguettes chinoises.",
+      "audio": "/video_regles/transfert_bonbons-2.mp3"
+    },
+    {
+      "at": 12.4,
+      "text": "Chaque participant a trente secondes pour transférer un maximum de bonbons d'un bol à l'autre, uniquement avec les baguettes.",
+      "audio": "/video_regles/transfert_bonbons-3.mp3"
+    },
+    {
+      "at": 21.4,
+      "text": "Les bonbons de chaque joueur sont comptés.",
+      "audio": "/video_regles/transfert_bonbons-4.mp3"
+    },
+    {
+      "at": 29.4,
+      "text": "L'équipe qui en a transféré le plus l'emporte.",
+      "audio": "/video_regles/transfert_bonbons-5.mp3"
+    },
+    {
+      "at": 36.4,
+      "text": "À vous de jouer !",
+      "audio": "/video_regles/transfert_bonbons-6.mp3"
+    }
+  ]
+}

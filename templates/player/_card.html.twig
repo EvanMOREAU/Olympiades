@@ -1,0 +1,13 @@
+{# Une carte (mot interdit, sujet…). Variables : card, hint (afficher la solution aux arbitres). #}
+{% set body = card|split(' (ex. : ')|first %}
+{% set solution = (card|split(' (ex. : '))[1]|default('')|trim(')', 'right') %}
+{% set parts = body|split(' — ') %}
+<div class="gamecard">
+    {% if parts|length > 1 %}
+        <div class="gamecard__word">{{ parts[0] }}</div>
+        <div class="gamecard__forbidden">{{ parts[1] }}</div>
+    {% else %}
+        <div class="gamecard__word">{{ body }}</div>
+    {% endif %}
+    {% if hint|default(false) and solution != '' %}<div class="gamecard__hint">💡 Exemple : {{ solution }}</div>{% endif %}
+</div>

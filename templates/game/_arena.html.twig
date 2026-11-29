@@ -1,0 +1,53 @@
+{# Classement général (aucune épreuve en cours) ; la préparation se fait sur le téléphone de l'arbitre. #}
+{% set next = game.nextMiniGame %}
+{% set total = game.program|length %}
+{% set played = game.closedRounds|length %}
+<div class="arena" {% if played == 0 %}data-controller="confetti" data-confetti-auto-value="true"{% endif %}>
+    {% if played == 0 %}<canvas class="confetti-canvas" data-confetti-target="canvas"></canvas>{% endif %}
+    <p class="kicker">{{ game.status.label }} · 🧑‍⚖️ {{ game.referees|length > 1 ? 'Arbitres' : 'Arbitre' }} : {{ game.referees|map(r => r.name)|join(' et ') }}</p>
+    <h1 class="display">{{ played == 0 ? 'Que les jeux commencent !' : 'Classement général' }}</h1>
+    {% if game.namingNotes and played == 0 %}
+        <ul class="notes">{% for note in game.namingNotes %}<li>{{ note }}</li>{% endfor %}</ul>
+    {% endif %}
+
+    <div class="scoreboard">
+        {% for team in game.teams %}
+            <article class="score" style="--team: {{ team.color }}">
+                <div class="score__emoji">{{ team.emoji }}</div>
+                <h2>{{ team.name }}</h2>
+                <div class="score__value">{{ team.score }}</div>
+                <small>points d'équipe</small>
+                <ul class="score__players">
+                    {% for player in team.players %}<li>{{ player.name }}</li>{% endfor %}
+                </ul>
+            </article>
+            {% if loop.first %}<div class="scoreboard__vs">VS</div>{% endif %}
+        {% endfor %}
+    </div>
+
+    <section class="catalogue">
+        {% if not next %}
+            <h2 class="catalogue__title">🏁 Programme terminé</h2>
+            <p class="muted">Toutes les épreuves ont été jouées. L'arbitre va révéler le grand vainqueur !</p>
+        {% endif %}
+    </section>
+
+    {% if played > 0 %}
+        <section class="history">
+            <h2 class="catalogue__title">📜 Épreuves jouées</h2>
+            <ul class="history__list">
+                {% for r in game.closedRounds|reverse %}
+                    <li>
+                        <span>#{{ r.number }} {{ r.type.emoji }} {{ r.type.label }}</span>
+                        {% if r.winner %}
+                            <b style="color: {{ r.winner.color }}">🏆 {{ r.winner.name }} (+{{ r.teamPoints }})</b>
+                        {% else %}
+                            <b>🤝 Égalité</b>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+
+</div>

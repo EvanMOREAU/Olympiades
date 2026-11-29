@@ -1,0 +1,31 @@
+{
+  "src": "/video_regles/vendeur_impossible.mp4",
+  "sound": true,
+  "narration": [
+    {
+      "at": 0.4,
+      "text": "Le vendeur de l'impossible. Voici les règles.",
+      "audio": "/video_regles/vendeur_impossible-1.mp3"
+    },
+    {
+      "at": 4.4,
+      "text": "Un objet totalement banal est donné à un participant.",
+      "audio": "/video_regles/vendeur_impossible-2.mp3"
+    },
+    {
+      "at": 12.4,
+      "text": "Il doit le vendre comme s'il s'agissait d'un produit révolutionnaire, en quarante-cinq secondes, pour convaincre le jury.",
+      "audio": "/video_regles/vendeur_impossible-3.mp3"
+    },
+    {
+      "at": 21.4,
+      "text": "Le plus convaincant, le plus drôle ou le plus extravagant remporte le point.",
+      "audio": "/video_regles/vendeur_impossible-4.mp3"
+    },
+    {
+      "at": 29.4,
+      "text": "À vous de jouer !",
+      "audio": "/video_regles/vendeur_impossible-5.mp3"
+    }
+  ]
+}

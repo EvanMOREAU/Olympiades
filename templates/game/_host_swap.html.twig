@@ -1,0 +1,32 @@
+{# Remplacement d'un joueur de l'épreuve par l'organisateur : choix du remplaçant parmi les coéquipiers. Variables : game, round. #}
+<details class="host-swap" data-action="toggle->host#menu">
+    <summary>🔄 Changer un joueur de l'épreuve</summary>
+    <div class="host-swap__teams">
+        {% for team in game.teams %}
+            {% set bench = round.bench(team) %}
+            <section class="host-swap__team" style="--team: {{ team.color }}">
+                <h3>{{ team.emoji }} {{ team.name }}</h3>
+                {% for p in round.lineup(team)|filter(p => p.status.value != 'eliminated') %}
+                    <div class="host-swap__row">
+                        <span>{{ p.player.name }}{% if p.status.value == 'active' %} <small>(en piste)</small>{% endif %}</span>
+                        <span class="host-swap__choices">
+                            <small>remplacer par :</small>
+                            {% for b in bench %}
+                                <button type="button" class="swap__item" data-action="host#swap"
+                                        data-host-participant-param="{{ p.id }}" data-host-player-param="{{ b.id }}">{{ b.name }}</button>
+                            {% else %}
+                                <small class="muted">aucun coéquipier disponible</small>
+                            {% endfor %}
+                            {% if bench|length > 1 %}
+                                <button type="button" class="swap__item swap__item--auto" data-action="host#swap"
+                                        data-host-participant-param="{{ p.id }}">🎲 Au hasard</button>
+                            {% endif %}
+                            <button type="button" class="swap__item swap__item--out" data-action="host#withdraw"
+                                    data-host-participant-param="{{ p.id }}" data-host-name-param="{{ p.player.name }}">🚪 Ne joue pas</button>
+                        </span>
+                    </div>
+                {% endfor %}
+            </section>
+        {% endfor %}
+    </div>
+</details>

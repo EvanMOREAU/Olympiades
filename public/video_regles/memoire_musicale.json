@@ -1,0 +1,36 @@
+{
+  "src": "/video_regles/memoire_musicale.mp4",
+  "sound": true,
+  "narration": [
+    {
+      "at": 0.4,
+      "text": "La mémoire musicale. Voici les règles.",
+      "audio": "/video_regles/memoire_musicale-1.mp3"
+    },
+    {
+      "at": 4.4,
+      "text": "On vous fait écouter une succession de dix extraits musicaux très courts.",
+      "audio": "/video_regles/memoire_musicale-2.mp3"
+    },
+    {
+      "at": 12.4,
+      "text": "Après chaque extrait, aucune réponse n'est donnée. Il faut retenir les titres et les interprètes.",
+      "audio": "/video_regles/memoire_musicale-3.mp3"
+    },
+    {
+      "at": 20.4,
+      "text": "Il faudra tout restituer à la fin : mémoire, concentration, et un peu de culture musicale !",
+      "audio": "/video_regles/memoire_musicale-4.mp3"
+    },
+    {
+      "at": 28.4,
+      "text": "L'équipe qui retrouve le plus de titres et d'interprètes l'emporte.",
+      "audio": "/video_regles/memoire_musicale-5.mp3"
+    },
+    {
+      "at": 35.4,
+      "text": "À vous de jouer !",
+      "audio": "/video_regles/memoire_musicale-6.mp3"
+    }
+  ]
+}

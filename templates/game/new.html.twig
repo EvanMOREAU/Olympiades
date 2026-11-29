@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Créer une partie · Olympiades{% endblock %}
+
+{% block content %}
+<section class="narrow">
+    <div class="card card--glow reveal" data-controller="reveal">
+        <p class="kicker">Étape 1</p>
+        <h1 class="card__title">Créer une partie</h1>
+        <p class="muted">Cet ordinateur deviendra l'écran de jeu : branche-le sur la télé, puis fais scanner le QR code à tes invités.</p>
+
+        {% if error %}<div class="alert" role="alert">{{ error }}</div>{% endif %}
+
+        <form method="post" class="form" data-turbo="false">
+            <input type="hidden" name="_token" value="{{ csrf_token('game_new') }}">
+            <label class="field">
+                <span>Nom de la partie</span>
+                <input type="text" name="name" value="{{ name }}" maxlength="60" required autofocus>
+            </label>
+            <label class="field">
+                <span>Nombre maximum de joueurs <small class="muted">(modifiable ensuite)</small></span>
+                <input type="number" name="max_players" value="{{ max_players }}" min="2" max="80" inputmode="numeric" required>
+            </label>
+            <button type="submit" class="btn btn--gold btn--xl btn--block">🚀&nbsp; Lancer les inscriptions</button>
+        </form>
+    </div>
+</section>
+{% endblock %}

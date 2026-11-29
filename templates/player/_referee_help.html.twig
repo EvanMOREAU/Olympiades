@@ -1,0 +1,7 @@
+{# Conseils privés de l'arbitre pour l'épreuve (repliés pour alléger l'écran). Variable : help (MiniGame). #}
+{% if help.refereeNotes %}
+<details class="ref-tips" data-action="toggle->referee#menu">
+    <summary>💡 Conseils d'arbitrage</summary>
+    {% for note in help.refereeNotes %}<p class="ref-help__note">{{ note }}</p>{% endfor %}
+</details>
+{% endif %}

@@ -1,0 +1,10 @@
+{# Chrono de l'épreuve, centré. Variables : round, tv (true sur l'écran de la télé : c'est elle qui fait le bruit). #}
+{% set left = round.timerLeft %}
+{% if left is not null %}
+    <div class="timer-wrap">
+        <div class="timer {{ tv|default(false) ? 'timer--tv' : '' }} {{ left == 0 ? 'is-over' : (left <= 10 ? 'is-low' : '') }}" data-controller="timer"
+             data-timer-end-value="{{ round.timerEnd }}" data-timer-now-value="{{ 'now'|date('U') }}" data-timer-sound-value="{{ tv|default(false) ? 'true' : 'false' }}">
+            <span class="timer__icon">⏱</span><span class="timer__value" data-timer-target="text">{{ left == 0 ? 'Temps écoulé !' : left }}</span>
+        </div>
+    </div>
+{% endif %}

@@ -1,0 +1,23 @@
+{# Doublage express sur le téléphone : le joueur enregistre sa voix par-dessus sa scène. Variables : game, round, player. #}
+{% set me = round.participantFor(player) %}
+{% if me and me.status.value != 'eliminated' %}
+    {% set dub = round.dub %}
+    {% set videoId = dub.videos[player.id] ?? null %}
+    {% set video = videoId ? dub_video(videoId) : null %}
+    {% set done = dub.takes[player.id] is defined %}
+    <article class="dubphone {{ done ? 'is-done' : '' }}" data-controller="dubphone"
+             data-dubphone-url-value="{{ path('player_screen', {code: game.code}) }}/doublage"
+             data-dubphone-name-value="{{ player.name }}" data-dubphone-team-value="{{ player.team.name }}">
+        <div class="dubphone__emoji">🎬</div>
+        <h2 class="dubphone__title">{{ done ? 'Doublage enregistré ✅' : 'À toi de doubler !' }}</h2>
+        {% if video %}<p class="dubphone__scene">Ta scène : <b>{{ video.label }}</b></p>{% endif %}
+        <p class="muted small">
+            {% if done %}Ton doublage passera sur la télé. Tu peux le refaire si tu n'es pas satisfait.
+            {% else %}Tu verras la scène sans le son : parle par-dessus avec le micro de ton téléphone. Pense à bien articuler !{% endif %}
+        </p>
+        <button type="button" class="btn btn--gold btn--block btn--lg" data-action="dubphone#record">{{ done ? '🔁 Refaire mon doublage' : '🎙 Enregistrer mon doublage' }}</button>
+        {% if not done %}
+            <button type="button" class="btn btn--ghost btn--block" data-action="dubphone#another">🎲 Autre scène</button>
+        {% endif %}
+    </article>
+{% endif %}

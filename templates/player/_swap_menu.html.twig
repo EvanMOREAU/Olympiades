@@ -1,0 +1,21 @@
+{# Menu « changer ce joueur » (arbitre) : remplaçant au choix ou automatique, ou retrait. Variables : round, p (RoundParticipant). #}
+<details class="swap" data-action="toggle->referee#menu">
+    <summary aria-label="Changer {{ p.player.name }}">🔄</summary>
+    <div class="swap__menu">
+        <p class="swap__title">Remplacer {{ p.player.name }} par…</p>
+        {% set bench = round.bench(p.team) %}
+        {% for b in bench %}
+            <button type="button" class="swap__item" data-action="referee#swap"
+                    data-referee-participant-param="{{ p.id }}" data-referee-player-param="{{ b.id }}">{{ b.name }}</button>
+        {% else %}
+            <p class="muted small">Aucun coéquipier disponible.</p>
+        {% endfor %}
+        {% if bench|length > 1 %}
+            <button type="button" class="swap__item swap__item--auto" data-action="referee#swap"
+                    data-referee-participant-param="{{ p.id }}">🎲 Au hasard</button>
+        {% endif %}
+        <button type="button" class="swap__item swap__item--out" data-action="referee#withdraw"
+                data-referee-participant-param="{{ p.id }}">🚪 Ne joue pas</button>
+        <button type="button" class="swap__close" data-action="referee#closeMenu">Fermer</button>
+    </div>
+</details>
