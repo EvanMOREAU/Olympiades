@@ -10,10 +10,13 @@
              data-dubphone-name-value="{{ player.name }}" data-dubphone-team-value="{{ player.team.name }}">
         <div class="dubphone__emoji">🎬</div>
         <h2 class="dubphone__title">{{ done ? 'Doublage enregistré ✅' : 'À toi de doubler !' }}</h2>
-        {% if video %}<p class="dubphone__scene">Ta scène : <b>{{ video.label }}</b></p>{% endif %}
+        {% if video %}
+            <p class="dubphone__scene">Ta scène : <b>{{ video.label }}</b></p>
+            <video class="dubphone__video" src="{{ video.src }}#t=0.1" controls playsinline loop preload="metadata"></video>
+        {% endif %}
         <p class="muted small">
             {% if done %}Ton doublage passera sur la télé. Tu peux le refaire si tu n'es pas satisfait.
-            {% else %}Tu verras la scène sans le son : parle par-dessus avec le micro de ton téléphone. Pense à bien articuler !{% endif %}
+            {% else %}Regarde la scène autant de fois que tu veux pour trouver des idées. Quand tu es prêt, enregistre : elle défile en muet et tu parles par-dessus avec le micro. Pense à bien articuler !{% endif %}
         </p>
         <button type="button" class="btn btn--gold btn--block btn--lg" data-action="dubphone#record">{{ done ? '🔁 Refaire mon doublage' : '🎙 Enregistrer mon doublage' }}</button>
         {% if not done %}

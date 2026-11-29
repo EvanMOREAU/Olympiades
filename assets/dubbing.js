@@ -48,7 +48,8 @@ export function openStage(run) {
         big: (text) => ($('big').textContent = text),
         recording: (on) => ($('rec').hidden = !on),
         setVideo: (src) => {
-            if (!stage.video.src.endsWith(src)) stage.video.src = src;
+            // « #t=0.1 » : le téléphone affiche déjà une image de la scène au lieu d'un écran noir.
+            if (!stage.video.getAttribute('src')?.startsWith(src)) stage.video.src = `${src}#t=0.1`;
             $('card').hidden = true;
         },
         reset: () => {
@@ -110,7 +111,7 @@ export function openStage(run) {
     document.addEventListener('keydown', onKey);
     root.addEventListener('dub:close', () => stage.close());
     root.querySelector('.dub-overlay__x').addEventListener('click', () => stage.close());
-    stage.video.addEventListener('error', () => stage.say('⚠️ Impossible de lire la scène.'));
+    stage.video.addEventListener('error', () => stage.say('⚠️ Impossible de lire la scène (vidéo introuvable ou format non géré par ce téléphone).'));
 
     Promise.resolve(run(stage)).catch((e) => {
         stage.say(`⚠️ ${e.message}`);
@@ -204,14 +205,32 @@ export function openRecorder({ title, video, send, done }) {
 
         const ready = () => {
             stage.reset();
-            stage.say('Parle près du micro (la barre bouge quand tu es entendu). La scène démarre 3 secondes après avoir lancé l\'enregistrement.');
+            stage.say('Regarde la scène autant de fois que tu veux (avec son son d\'origine), puis lance l\'enregistrement : elle redémarre en muet 3 secondes plus tard et tu parles par-dessus.');
             stage.actions([
+                { label: '▶ Revoir la scène', run: () => preview() },
                 { label: '🎬 Lancer l\'enregistrement', primary: true, run: () => start() },
                 { label: 'Annuler', run: () => stage.close() },
             ]);
         };
 
+        // Aperçu libre avant d'enregistrer : la scène avec son son d'origine (pas d'enregistrement en cours).
+        const preview = async () => {
+            const v = stage.video;
+            if (!v.paused) {
+                v.pause();
+                return;
+            }
+            v.muted = false;
+            v.currentTime = 0;
+            v.onended = () => { v.onended = null; };
+            await v.play().catch(() => {
+                v.muted = true;
+                return v.play().catch(() => stage.say('⚠️ Impossible de lancer la scène sur ce téléphone.'));
+            });
+        };
+
         const start = async () => {
+            stage.video.pause();
             stage.actions([]);
             const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4'].find((m) => MediaRecorder.isTypeSupported(m));
             const recorder = new MediaRecorder(micStream, mime ? { mimeType: mime, audioBitsPerSecond: 48000 } : undefined);
@@ -232,12 +251,16 @@ export function openRecorder({ title, video, send, done }) {
             videoEl.muted = true; // on double une scène muette : seule ta voix sera gardée
             videoEl.currentTime = 0;
             videoEl.onended = () => recorder.state === 'recording' && recorder.stop();
-            await videoEl.play().catch(() => {});
+            let played = true;
+            await videoEl.play().catch(() => { played = false; });
+            if (!played) stage.say('🔴 Enregistrement… la scène ne démarre pas : touche l\'image pour la lancer.');
+            videoEl.onclick = () => videoEl.play().catch(() => {});
             stage.actions([{ label: '⏹ Terminer', run: () => recorder.state === 'recording' && recorder.stop() }]);
 
             await stopped;
             stage.recording(false);
             videoEl.onended = null;
+            videoEl.onclick = null;
             videoEl.pause();
             if (stage.closed) return;
             review(new Blob(chunks, { type: recorder.mimeType || mime || 'audio/webm' }));
