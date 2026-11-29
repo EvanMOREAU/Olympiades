@@ -622,6 +622,7 @@ a.open-game:active { background: rgba(255, 201, 74, .18); }
 .dub-overlay__big { position: absolute; inset: 0; display: grid; place-items: center; font: 400 14rem var(--font-display, inherit); text-shadow: 0 0 40px rgba(0,0,0,.8); pointer-events: none; }
 .dub-overlay__card { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: .6rem; text-align: center;
     background: radial-gradient(circle at center, color-mix(in srgb, var(--team) 45%, #070a1e), #070a1e 75%); }
+.dub-overlay__card[hidden] { display: none; } /* sinon « display: grid » masque le attribut hidden et la carte recouvre la vidéo */
 .dub-overlay__card strong { font: 400 4.5rem var(--font-display, inherit); text-transform: uppercase; }
 .dub-overlay__card span { font-size: 1.8rem; opacity: .85; }
 .dub-overlay__rec { position: absolute; top: 1rem; right: 1.2rem; padding: .3rem .8rem; border-radius: 999px; background: #d11; font-weight: 800; animation: pop .8s ease infinite alternate; }
