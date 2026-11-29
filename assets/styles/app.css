@@ -669,3 +669,35 @@ a.open-game:active { background: rgba(255, 201, 74, .18); }
 /* Doublage express sur le téléphone : scène visible (avec son) avant d'enregistrer */
 .dubphone { display: grid; gap: .7rem; text-align: center; }
 .dubphone__video { width: 100%; max-height: 45vh; border-radius: 14px; background: #000; object-fit: contain; }
+
+/* Doublage express sur l'écran principal : plus de commandes, juste l'état */
+.dubbing--screen { text-align: center; padding: 1rem; }
+.dubbing--screen h2 { margin: 0 0 .3rem; }
+.dubbing--screen p { margin: 0; }
+
+/* Mise en scène de la projection : carte d'équipe animée, puis la scène glisse à l'écran */
+.dub-overlay__card { overflow: hidden; }
+.dub-overlay__card::before { content: ""; position: absolute; inset: 0 auto 0 -60%; width: 60%; transform: skewX(-18deg);
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--team) 55%, transparent), transparent); }
+.dub-overlay__card > * { position: relative; }
+.dub-overlay__card.is-in::before { animation: dubSweep 1.4s ease-out .15s both; }
+.dub-card__kicker { font-size: 1.3rem; letter-spacing: .18em; text-transform: uppercase; opacity: .85; }
+.dub-card__emoji { font-size: 7rem; line-height: 1; }
+.dub-overlay__card.is-in .dub-card__kicker { animation: dubDrop .6s ease-out both; }
+.dub-overlay__card.is-in .dub-card__emoji { animation: dubPop .8s cubic-bezier(.2, 1.6, .4, 1) .2s both; }
+.dub-overlay__card.is-in .dub-card__name { animation: dubZoom .7s cubic-bezier(.2, .9, .3, 1) .45s both; }
+.dub-overlay__card.is-in .dub-card__sub { animation: dubDrop .7s ease-out .9s both; }
+.dub-overlay--reveal .dub-overlay__stage video { animation: dubReveal 1s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes dubSweep { from { left: -60%; } to { left: 120%; } }
+@keyframes dubDrop { from { opacity: 0; transform: translateY(-1.5rem); } to { opacity: 1; transform: none; } }
+@keyframes dubPop { from { opacity: 0; transform: scale(.2) rotate(-25deg); } to { opacity: 1; transform: none; } }
+@keyframes dubZoom { from { opacity: 0; transform: scale(2.2); letter-spacing: .4em; } to { opacity: 1; transform: none; } }
+@keyframes dubReveal { from { clip-path: inset(0 0 0 100%); transform: translateX(8%); } to { clip-path: inset(0); transform: none; } }
+@media (prefers-reduced-motion: reduce) { .dub-overlay__card.is-in *, .dub-overlay__card.is-in::before, .dub-overlay--reveal .dub-overlay__stage video { animation: none; } }
+
+/* Suivi des doublages par joueur (console de l'arbitre) */
+.dubshow__teams { display: grid; gap: .5rem; }
+.dubshow__team { border-left: 4px solid var(--team); padding-left: .6rem; }
+.dubshow__team h4 { margin: 0 0 .2rem; }
+.dubshow__row { display: flex; justify-content: space-between; gap: .6rem; font-size: .95rem; }
+.dubshow__row small { opacity: .7; text-align: right; }

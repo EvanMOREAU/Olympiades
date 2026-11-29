@@ -80,16 +80,24 @@ export function openStage(run) {
             }
         },
         /** Carte de titre plein écran (annonce de l'équipe avant son doublage). */
-        card: async (title, sub, color, ms) => {
+        card: async (title, sub, color, ms, { kicker = '', emoji = '' } = {}) => {
             const card = $('card');
             card.style.setProperty('--team', color);
             card.replaceChildren();
-            const h = document.createElement('strong');
-            h.textContent = title;
-            const s = document.createElement('span');
-            s.textContent = sub;
-            card.append(h, s);
+            const add = (tag, className, text) => {
+                const el = document.createElement(tag);
+                el.className = className;
+                el.textContent = text;
+                card.append(el);
+            };
+            if (kicker) add('small', 'dub-card__kicker', kicker);
+            if (emoji) add('b', 'dub-card__emoji', emoji);
+            add('strong', 'dub-card__name', title);
+            add('span', 'dub-card__sub', sub);
             card.hidden = false;
+            card.classList.remove('is-in');
+            void card.offsetWidth; // relance l'animation
+            card.classList.add('is-in');
             await stage.wait(ms);
             card.hidden = true;
         },

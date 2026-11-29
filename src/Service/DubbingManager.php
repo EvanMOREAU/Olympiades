@@ -164,7 +164,7 @@ class DubbingManager
     /**
      * Doublages à projeter, dans l'ordre : 1er joueur de chaque équipe, puis 2e de chaque équipe… (alternance pour le vote).
      *
-     * @return list<array{player: int, name: string, team: string, emoji: string, color: string, video: string}>
+     * @return list<array{player: int, name: string, team: string, teamNo: int, emoji: string, color: string, video: string}>
      */
     public function playlist(Round $round): array
     {
@@ -179,10 +179,10 @@ class DubbingManager
         $list = [];
         $rounds = max(array_map(static fn (array $lane) => \count($lane[1]), $lanes) ?: [0]);
         for ($i = 0; $i < $rounds; ++$i) {
-            foreach ($lanes as [$team, $players]) {
+            foreach ($lanes as $lane => [$team, $players]) {
                 if (isset($players[$i])) {
                     $player = $players[$i]->getPlayer();
-                    $list[] = ['player' => $player->getId(), 'name' => $player->getName(), 'team' => $team->getName(), 'emoji' => $team->getEmoji(), 'color' => $team->getColor(), 'video' => (string) $dub['videos'][$player->getId()]];
+                    $list[] = ['player' => $player->getId(), 'name' => $player->getName(), 'team' => $team->getName(), 'teamNo' => $lane + 1, 'emoji' => $team->getEmoji(), 'color' => $team->getColor(), 'video' => (string) $dub['videos'][$player->getId()]];
                 }
             }
         }

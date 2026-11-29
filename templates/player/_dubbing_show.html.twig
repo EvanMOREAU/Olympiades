@@ -1,8 +1,23 @@
-{# Projection des doublages sur l'écran, commandée par l'arbitre. Variables : round. #}
+{# Doublages côté arbitre : suivi des joueurs + projection sur l'écran. Variables : game, round. #}
 {% set queue = dub_playlist(round) %}
-{% set show = round.dub.show %}
+{% set dub = round.dub %}
+{% set show = dub.show %}
 <section class="dubshow">
-    <h3>🎞 Projection des doublages</h3>
+    <h3>🎞 Doublages</h3>
+    <div class="dubshow__teams">
+        {% for team in game.teams %}
+            <div class="dubshow__team" style="--team: {{ team.color }}">
+                <h4>{{ team.emoji }} {{ team.name }}</h4>
+                {% for p in round.lineup(team)|filter(p => p.status.value != 'eliminated') %}
+                    {% set vid = dub.videos[p.player.id] ?? null %}
+                    <div class="dubshow__row">
+                        <span>{{ dub.takes[p.player.id] is defined ? '✅' : '⏳' }} {{ p.player.name }}</span>
+                        <small>{{ vid ? dub_video(vid).label|default('') : 'pas encore de scène' }}</small>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endfor %}
+    </div>
     {% if queue is empty %}
         <p class="muted small">Aucun doublage enregistré pour l'instant : la projection sera possible dès qu'un joueur aura validé le sien.</p>
     {% else %}

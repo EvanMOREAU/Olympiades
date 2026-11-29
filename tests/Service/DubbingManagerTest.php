@@ -219,7 +219,7 @@ class DubbingManagerTest extends DatabaseTestCase
     {
         $round = $this->playingRound();
         $twig = static::getContainer()->get('twig');
-        $panel = static fn () => $twig->render('player/_dubbing_show.html.twig', ['round' => $round]);
+        $panel = static fn () => $twig->render('player/_dubbing_show.html.twig', ['game' => $round->getGame(), 'round' => $round]);
 
         self::assertStringContainsString('Aucun doublage enregistré', $panel());
 
