@@ -47,14 +47,24 @@ export function openStage(run) {
         say: (text) => ($('say').textContent = text),
         big: (text) => ($('big').textContent = text),
         recording: (on) => ($('rec').hidden = !on),
-        setVideo: (src) => {
-            // « #t=1 » : le téléphone affiche déjà une vraie image de la scène (la toute première est souvent noire).
-            if (!stage.video.getAttribute('src')?.startsWith(src)) stage.video.src = `${src}#t=1`;
+        /**
+         * Charge la scène : on la télécharge en entier (quelques Mo) puis on la lit depuis la mémoire, ce qui évite
+         * les soucis de lecture en flux (réseau mobile, requêtes par morceaux) de certains téléphones.
+         */
+        setVideo: async (src) => {
             $('card').hidden = true;
+            if (stage.sceneSrc === src) return;
+            stage.sceneSrc = src;
+            const url = await sceneUrl(src);
+            if (stage.closed) return;
+            stage.video.src = url;
+            await ready(stage.video);
+            // Image d'aperçu : la toute première image d'une pub est souvent noire.
+            if (!stage.closed && stage.video.duration > 1.5) stage.video.currentTime = 1;
         },
         reset: () => {
             stage.video.pause();
-            stage.video.currentTime = 0;
+            stage.video.currentTime = stage.video.duration > 1.5 ? 1 : 0;
             stage.big('');
         },
         actions: (list) => {
@@ -112,13 +122,27 @@ export function openStage(run) {
     root.addEventListener('dub:close', () => stage.close());
     root.querySelector('.dub-overlay__x').addEventListener('click', () => stage.close());
     stage.video.addEventListener('volumechange', () => { stage.video.muted = true; });
-    stage.video.addEventListener('error', () => stage.say('⚠️ Impossible de lire la scène (vidéo introuvable ou format non géré par ce téléphone).'));
+    stage.video.addEventListener('error', () => stage.say(`⚠️ Impossible de lire la scène (code ${stage.video.error?.code ?? '?'}). Vérifie ta connexion puis ferme et rouvre.`));
 
     Promise.resolve(run(stage)).catch((e) => {
         stage.say(`⚠️ ${e.message}`);
         stage.actions([{ label: 'Fermer', run: () => stage.close() }]);
     });
     return stage;
+}
+
+const scenes = new Map();
+
+/** Adresse locale (blob) de la scène, téléchargée une seule fois ; à défaut l'adresse du serveur. */
+export async function sceneUrl(src) {
+    if (!scenes.has(src)) {
+        scenes.set(src, fetch(src, { credentials: 'same-origin' })
+            .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(`HTTP ${r.status}`))))
+            .then((blob) => URL.createObjectURL(blob))
+            .catch(() => { scenes.delete(src); return src; }));
+    }
+
+    return scenes.get(src);
 }
 
 function ready(media) {
@@ -132,7 +156,7 @@ function ready(media) {
 
 /** Joue la scène (muette) avec la voix enregistrée, calées au même instant. Résolu à la fin ou à la fermeture. */
 export async function playTake(stage, { src, audio, endOnVoice = false }) {
-    stage.setVideo(src);
+    await stage.setVideo(src);
     const video = stage.video;
     video.muted = true;
     const voice = new Audio(audio);
@@ -189,7 +213,9 @@ export function openRecorder({ title, video, send, done }) {
 
     return openStage(async (stage) => {
         stage.title(title, video.label);
-        stage.setVideo(video.src);
+        stage.say('⏳ Chargement de la scène…');
+        await stage.setVideo(video.src);
+        if (stage.closed) return;
         stage.say('🎤 Autorise le micro si le navigateur le demande…');
 
         let micStream;
@@ -223,7 +249,7 @@ export function openRecorder({ title, video, send, done }) {
             }
             v.muted = true;
             v.currentTime = 0;
-            await v.play().catch(() => stage.say('⚠️ Impossible de lancer la scène sur ce téléphone.'));
+            await v.play().catch((e) => stage.say(`⚠️ Impossible de lancer la scène (${e.name}, état ${v.readyState}).`));
         };
 
         const start = async () => {

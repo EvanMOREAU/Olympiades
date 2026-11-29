@@ -1,5 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
-import { extensionFor, micProblem, openRecorder } from '../dubbing.js';
+import { extensionFor, micProblem, openRecorder, sceneUrl } from '../dubbing.js';
 
 /**
  * Doublage express, téléphone du joueur : il reçoit sa scène, enregistre sa voix par-dessus avec le micro
@@ -10,9 +10,17 @@ export default class extends Controller {
 
     /** La scène d'aperçu reste muette : la voix du joueur remplace le son d'origine. */
     connect() {
-        this.element.querySelectorAll('video').forEach((video) => {
+        this.element.querySelectorAll('video').forEach(async (video) => {
             video.muted = true;
             video.addEventListener('volumechange', () => { video.muted = true; });
+            // Lecture depuis la mémoire (scène téléchargée en entier) : plus fiable que le flux sur mobile.
+            const src = video.getAttribute('src')?.split('#')[0];
+            if (!src || src.startsWith('blob:')) return;
+            const url = await sceneUrl(src);
+            if (video.isConnected && url !== src) {
+                video.src = url;
+                video.addEventListener('loadedmetadata', () => { if (video.duration > 1.5) video.currentTime = 1; }, { once: true });
+            }
         });
     }
 

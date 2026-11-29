@@ -617,7 +617,7 @@ a.open-game:active { background: rgba(255, 201, 74, .18); }
 .dub-overlay__bar strong { display: block; font-size: 1.6rem; }
 .dub-overlay__bar small { opacity: .75; font-size: 1.05rem; }
 .dub-overlay__x { border: 0; border-radius: 12px; padding: .4rem .8rem; background: rgba(255,255,255,.12); color: inherit; font-size: 1.3rem; cursor: pointer; }
-.dub-overlay__stage { position: relative; min-height: 0; display: grid; place-items: center; background: #000; border-radius: 16px; overflow: hidden; }
+.dub-overlay__stage { position: relative; min-height: 0; display: grid; place-items: center; background: #000; }
 .dub-overlay__stage video { max-width: 100%; max-height: 100%; width: 100%; height: 100%; object-fit: contain; }
 .dub-overlay__big { position: absolute; inset: 0; display: grid; place-items: center; font: 400 14rem var(--font-display, inherit); text-shadow: 0 0 40px rgba(0,0,0,.8); pointer-events: none; }
 .dub-overlay__card { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: .6rem; text-align: center;
