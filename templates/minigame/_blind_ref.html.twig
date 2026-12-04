@@ -36,7 +36,7 @@
                 {% for p in round.lineup(team) %}<span class="{{ bt.submitted[p.player.id] ?? false ? 'is-done' : '' }}">{{ p.player.name }}</span>{% endfor %}
             </p>
         {% endfor %}
-        <p class="muted small">Lance le chrono de restitution (en haut) si besoin, puis révèle les musiques.</p>
+        <p class="muted small">Lance le chrono de restitution (2 minutes, en haut) si besoin, puis révèle les musiques.</p>
         <button type="button" class="btn btn--gold btn--block btn--lg" data-action="referee#blindConfirm" data-referee-op-param="reveler" data-referee-label-param="Confirmer : plus de modifications, on révèle">🔎 Révéler les musiques</button>
 
     {% elseif m.phase == 'reveal' %}

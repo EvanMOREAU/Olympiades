@@ -27,7 +27,7 @@
             <h1 class="display">Extrait {{ m.index + 1 }} <small>/ {{ m.total }}</small></h1>
             <ol class="blind-dots">{% for i in 1..m.total %}<li class="{{ i <= m.index ? 'is-done' : (i == m.index + 1 ? 'is-on' : '') }}"></li>{% endfor %}</ol>
             <p class="blind-shh">🤫 Silence absolu : pas un mot, pas un geste&nbsp;!</p>
-            <div class="blind-countdown" data-blindtest-target="count" data-morph-skip hidden></div>
+            <div id="blind-countdown" class="blind-countdown" data-blindtest-target="count" data-morph-skip hidden></div>
         </div>
 
     {% elseif phase == 'recall' %}
@@ -85,5 +85,5 @@
         </div>
     {% endif %}
 
-    <button type="button" class="btn btn--gold btn--lg blind-unlock" data-blindtest-target="unlock" data-morph-skip data-action="blindtest#unlock" hidden>🔊 Activer le son et lancer l'extrait</button>
+    <button type="button" id="blind-unlock" class="btn btn--gold btn--lg blind-unlock" data-blindtest-target="unlock" data-morph-skip data-action="blindtest#unlock" hidden>🔊 Activer le son et lancer l'extrait</button>
 </section>

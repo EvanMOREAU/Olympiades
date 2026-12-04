@@ -28,7 +28,7 @@
               data-blindanswers-url-value="{{ path('player_blind_answers', {code: game.code}) }}"
               data-blindanswers-key-value="blind-{{ round.id }}-{{ m.n }}-{{ player.id }}"
               data-action="submit->blindanswers#send">
-            <div data-morph-skip>
+            <div id="blind-draft" data-morph-skip>
                 <textarea class="blind-form__text" rows="8" maxlength="2000" placeholder="Ex. : Alors on danse&#10;Céline Dion&#10;…"
                           data-blindanswers-target="text" data-action="input->blindanswers#changed blur->blindanswers#send">{{ mine ? mine|join("\n") : '' }}</textarea>
             </div>

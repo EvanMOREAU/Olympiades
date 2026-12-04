@@ -171,6 +171,8 @@ export default class extends Controller {
     clear() {
         clearTimeout(this.waitTimer);
         this.countdown(null);
+        this.pending = null;
+        if (this.hasUnlockTarget) this.unlockTarget.hidden = true;
     }
 
     countdown(n) {

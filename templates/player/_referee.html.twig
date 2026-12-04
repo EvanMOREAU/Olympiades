@@ -84,7 +84,9 @@
         {% endif %}
 
         {# Chrono : lancé par l'arbitre, visible partout #}
-        {% if type.timerSeconds %}
+        {# Blind test : le chrono ne sert qu'à la restitution des listes #}
+        {% set timerUseful = type.value != 'blind_test' or (blind_view(round).manche.phase ?? null) == 'recall' %}
+        {% if type.timerSeconds and timerUseful %}
             {% if not (me and not type.duel) %}{% include 'game/_timer.html.twig' %}{% endif %}
             <div class="ref-duo">
                 <button type="button" class="btn-duo btn-duo--both" data-action="referee#chrono"><span class="btn-duo__emoji">⏱</span><b>Lancer le chrono</b><small>{{ type.timerSeconds }} secondes</small></button>
