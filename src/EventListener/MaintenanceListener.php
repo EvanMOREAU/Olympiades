@@ -4,6 +4,7 @@ namespace App\EventListener;
 
 use App\Service\Updater;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
@@ -12,6 +13,10 @@ use Symfony\Component\HttpKernel\KernelEvents;
  * Pendant une mise à jour, les fichiers du site changent : les visiteurs reçoivent « 503 maintenance ».
  * Les écrans de jeu (qui interrogent le serveur en continu) affichent « connexion perdue » puis se rétablissent
  * tout seuls à la fin. Le panel de mise à jour reste accessible pour suivre l'avancement.
+ *
+ * Juste après une mise à jour, la première requête vide l'OPcache de PHP-FPM (sinon, avec
+ * opcache.validate_timestamps=0, l'ancien code des fichiers modifiés resterait en mémoire et ferait planter le site)
+ * puis renvoie le visiteur sur la même adresse, servie cette fois avec le nouveau code.
  */
 #[AsEventListener(event: KernelEvents::REQUEST, priority: 4096)]
 final class MaintenanceListener
@@ -22,7 +27,18 @@ final class MaintenanceListener
 
     public function __invoke(RequestEvent $event): void
     {
-        if (!$event->isMainRequest() || str_starts_with($event->getRequest()->getPathInfo(), '/admin/mise-a-jour') || !$this->updater->isMaintenance()) {
+        if (!$event->isMainRequest()) {
+            return;
+        }
+        if (!$this->updater->isMaintenance()) {
+            if ($this->updater->consumeOpcacheReset() && \function_exists('opcache_reset') && opcache_reset()) {
+                // 307 : même méthode et même corps pour un POST.
+                $event->setResponse(new RedirectResponse($event->getRequest()->getRequestUri(), Response::HTTP_TEMPORARY_REDIRECT, ['Cache-Control' => 'no-store']));
+            }
+
+            return;
+        }
+        if (str_starts_with($event->getRequest()->getPathInfo(), '/admin/mise-a-jour')) {
             return;
         }
 

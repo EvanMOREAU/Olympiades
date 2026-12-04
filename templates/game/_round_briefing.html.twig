@@ -38,7 +38,7 @@
                     <h3>{{ team.emoji }} {{ team.name }}</h3>
                     <ol>
                         {% for p in round.lineup(team) %}
-                            <li><span class="pill" style="--hue: {{ (p.player.id * 47) % 360 }}">{{ p.player.initial }}</span>{{ p.player.name }}{% if loop.first and round.type.duel %} <em>joue en premier</em>{% endif %}</li>
+                            <li><span class="pill" style="--hue: {{ (p.player.id * 47) % 360 }}">{{ p.player.initial }}</span><span class="lineup__name">{{ p.player.name }}{% if loop.first and round.type.duel %}<em class="lineup__first">joue en premier</em>{% endif %}</span></li>
                         {% endfor %}
                     </ol>
                 </div>

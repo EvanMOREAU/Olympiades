@@ -127,6 +127,8 @@ class UpdaterTest extends KernelTestCase
         self::assertFalse($updater->isMaintenance(), 'Le mode maintenance est levé à la fin.');
         self::assertFalse($updater->isRunning());
         self::assertSame(0, $updater->check()['behind']);
+        self::assertTrue($updater->consumeOpcacheReset(), 'Le code a changé : le serveur web doit vider son OPcache.');
+        self::assertFalse($updater->consumeOpcacheReset(), 'Une seule fois.');
     }
 
     public function testRunWhenAlreadyUpToDateChangesNothing(): void
@@ -136,6 +138,7 @@ class UpdaterTest extends KernelTestCase
         $this->runUpdate($updater, $ok);
 
         self::assertTrue($ok);
+        self::assertFalse($updater->consumeOpcacheReset(), 'Rien n\'a changé : pas besoin de vider l\'OPcache.');
         $run = $updater->lastRun();
         self::assertSame('success', $run['state']);
         self::assertSame($run['from'], $run['to']);

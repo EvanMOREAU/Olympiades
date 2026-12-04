@@ -21,6 +21,9 @@ use Symfony\Component\Process\Process;
  */
 class Updater
 {
+    /** Fichier déposé dans var/update quand le code a changé : le serveur web doit vider son OPcache. */
+    public const OPCACHE_MARKER = 'opcache-reset';
+
     /** Durée maximale d'une mise à jour avant de la considérer plantée (verrou et mode maintenance). */
     public const MAX_DURATION = 1200;
 
@@ -302,9 +305,25 @@ class Updater
 
             return false;
         } finally {
+            // Le code PHP a changé (mise à jour ou retour en arrière) : le serveur web devra vider son OPcache.
+            if ($merged) {
+                touch($this->stateDir.'/'.self::OPCACHE_MARKER);
+            }
             @unlink($this->stateDir.'/maintenance.json');
             $lock->release();
         }
+    }
+
+    /**
+     * À appeler depuis le serveur web (PHP-FPM) : vrai une seule fois après une mise à jour qui a changé le code.
+     * La mise à jour tourne en ligne de commande et ne peut pas vider l'OPcache de PHP-FPM elle-même ; or, avec
+     * opcache.validate_timestamps=0, PHP-FPM continuerait d'exécuter l'ancienne version des fichiers modifiés.
+     */
+    public function consumeOpcacheReset(): bool
+    {
+        $marker = $this->stateDir.'/'.self::OPCACHE_MARKER;
+
+        return is_file($marker) && @unlink($marker); // un seul processus gagne la suppression
     }
 
     // ---- Étapes de construction ---------------------------------------------------------
