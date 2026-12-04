@@ -9,6 +9,7 @@ use App\Repository\GameRepository;
 use App\Service\GameException;
 use App\Enum\MiniGame;
 use App\Entity\Round;
+use App\Service\BlindTestManager;
 use App\Service\DubbingManager;
 use App\Service\GameManager;
 use App\Service\RoundManager;
@@ -30,6 +31,7 @@ class HostController extends AbstractController
         private readonly GameManager $manager,
         private readonly RoundManager $rounds,
         private readonly DubbingManager $dubbing,
+        private readonly BlindTestManager $blindTest,
     ) {
     }
 
@@ -241,6 +243,16 @@ class HostController extends AbstractController
             $from = $request->request->has('from') ? (int) $request->request->get('from') : null;
 
             return $this->dubbing->show($round, $op, $from);
+        });
+    }
+
+    /** Blind test : l'écran a fini de jouer l'extrait « from » et passe au suivant (ignoré si l'arbitre a déjà avancé). */
+    #[Route('/partie/{code}/admin/blindtest/suivant', name: 'blind_next', methods: ['POST'])]
+    public function blindNext(string $code, Request $request): JsonResponse
+    {
+        return $this->act($request, $code, function (Game $game) use ($request) {
+            $round = $game->getCurrentRound() ?? throw new GameException('Aucune épreuve en cours.');
+            $this->blindTest->listenNext($round, (int) $request->request->get('from', -1));
         });
     }
 

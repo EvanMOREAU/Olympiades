@@ -1,0 +1,23 @@
+{# Défi Bop It sur le téléphone d'un joueur. Variables : game, round, player. #}
+{% set bop = bopit_view(round) %}
+{% set cur = bop.current %}
+{% if cur and cur.player is same as(player) %}
+    <div class="my-team__emoji">🕹️</div>
+    <h1 class="vote__title">C'est à toi&nbsp;!</h1>
+    <p>Prends le Bop It, mode solo.</p>
+    {% if bop.challenge %}
+        <div class="bop-card"><small>Ton défi</small><b>{{ bop.challenge.label }}</b><span class="bop-card__mult">× {{ bop.challenge.mult }}</span></div>
+    {% else %}
+        <p class="muted">La roulette va tirer ton défi sur l'écran…</p>
+    {% endif %}
+{% elseif bop.next and bop.next.player is same as(player) %}
+    <div class="my-team__emoji">⏳</div>
+    <h1 class="vote__title">Tu es le prochain&nbsp;!</h1>
+    <p>Prépare-toi : {{ cur ? cur.player.name ~ ' joue' : 'à toi bientôt' }}.</p>
+{% else %}
+    <div class="my-team__emoji">👀</div>
+    <h1 class="vote__title">Défi Bop It</h1>
+    {% if cur %}<p class="turn-note">En piste : <b>{{ cur.player.name }}</b>{% if bop.challenge %} · {{ bop.challenge.label }} (×{{ bop.challenge.mult }}){% endif %}</p>{% endif %}
+    <p class="muted">Encourage ton équipe… ou déconcentre l'autre si le défi le permet&nbsp;!</p>
+{% endif %}
+{% if bop.best %}<p class="muted small">🏆 Record : {{ bop.best.player }} avec {{ bop.best.points }} points</p>{% endif %}

@@ -1,0 +1,30 @@
+{# Commandes de l'arbitre pour le défi Bop It. Variables : game, round, player. #}
+{% set bop = bopit_view(round) %}
+{% set cur = bop.current %}
+<section class="ref-help bop-ref">
+    {% if cur %}
+        {% set mine = game.canJudge(player, cur.team) %}
+        <p class="kicker">Passage {{ bop.step }} / {{ bop.total }}{{ bop.lap > 1 ? ' · tour ' ~ bop.lap : '' }}</p>
+        <p class="bop-now" style="--team: {{ cur.team.color }}">{{ cur.team.emoji }} <b>{{ cur.player.name }}</b>{% if cur.player is same as(player) %} <em>(toi)</em>{% endif %}</p>
+        {% if bop.challenge %}
+            <div class="bop-card"><small>Défi</small><b>{{ bop.challenge.label }}</b><span class="bop-card__mult">× {{ bop.challenge.mult }}</span></div>
+            {% if mine %}
+                <form class="bop-score" data-action="submit->referee#bopScore">
+                    <label class="setup__field"><span>Score annoncé par le Bop It</span>
+                        <input type="number" name="score" inputmode="numeric" min="0" max="999" required placeholder="0"></label>
+                    <button type="submit" class="btn btn--gold btn--lg">✅ Valider{{ bop.challenge.mult > 1 ? ' (×' ~ bop.challenge.mult ~ ')' : '' }}</button>
+                </form>
+            {% else %}
+                <p class="muted small">C'est l'autre arbitre qui note {{ cur.team.name }}.</p>
+            {% endif %}
+            <button type="button" class="btn btn--ghost btn--block btn--small" data-action="referee#bop" data-referee-op-param="defi">🎰 Relancer la roulette</button>
+        {% else %}
+            <button type="button" class="btn btn--gold btn--block btn--xl" data-action="referee#bop" data-referee-op-param="defi">🎰 Tirer le défi</button>
+            <p class="muted small">La roulette tourne sur l'écran. Le joueur lance ensuite le Bop It en mode solo.</p>
+        {% endif %}
+        <button type="button" class="btn btn--ghost btn--block btn--small" data-action="referee#bopConfirm" data-referee-op-param="passer"
+                data-referee-label-param="Confirmer : {{ cur.player.name }} passe son tour">⏭ Passer ce joueur</button>
+        {% if bop.next %}<p class="muted small">Ensuite : {{ bop.next.team.emoji }} {{ bop.next.player.name }}</p>{% endif %}
+        {% if bop.lap > 1 %}<p class="turn-note">Tout le monde est passé : enchaîne un nouveau tour ou termine l'épreuve.</p>{% endif %}
+    {% endif %}
+</section>

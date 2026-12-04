@@ -156,6 +156,27 @@ class Round
         ];
     }
 
+    /**
+     * Blind test : nombre de manches prévues, extraits déjà tirés, et une entrée par manche lancée
+     * (extraits, phase, curseur, listes des joueurs, corrections de l'arbitre, résultat).
+     *
+     * @return array{max: int, used: list<string>, manches: list<array<string, mixed>>}
+     */
+    public function getBlind(): array
+    {
+        return ($this->state['blind'] ?? []) + ['max' => 3, 'used' => [], 'manches' => []];
+    }
+
+    /**
+     * Bop It : ordre de passage (équipe, rang dans l'équipe), curseur, défi tiré et passages joués.
+     *
+     * @return array{order: list<array{team: int, pos: int}>, index: int, challenge: array{label: string, mult: int, n: int}|null, turns: list<array{player: string, team: int, raw: int, mult: int, points: int, challenge: string}>}
+     */
+    public function getBopIt(): array
+    {
+        return ($this->state['bopit'] ?? []) + ['order' => [], 'index' => 0, 'challenge' => null, 'turns' => []];
+    }
+
     /** Lecture de la vidéo des règles sur la télé : {at: instant du lancement, on: en cours ?}. */
     public function getVideo(): ?array
     {

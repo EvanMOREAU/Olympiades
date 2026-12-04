@@ -1,0 +1,34 @@
+{# Défi Bop It sur l'écran de la télé : joueur en piste, roulette des défis, record. Variables : game, round. #}
+{% set bop = bopit_view(round) %}
+{% set cur = bop.current %}
+<section class="bop-tv" data-controller="bopit"
+         data-bopit-n-value="{{ bop.challenge ? bop.challenge.n : 0 }}"
+         data-bopit-labels-value="{{ bop.challenges|map(c => c.label)|json_encode|e('html_attr') }}"
+         data-bopit-announce-value="{{ cur and bop.challenge ? cur.player.name ~ ', à toi ! Défi : ' ~ bop.challenge.label ~ '.' : '' }}">
+    {% if cur %}
+        <div class="bop-player" style="--team: {{ cur.team.color }}">
+            <span class="fighter__avatar" style="--hue: {{ (cur.player.id * 47) % 360 }}">{{ cur.player.initial }}</span>
+            <div>
+                <small>Passage {{ bop.step }} / {{ bop.total }}{{ bop.lap > 1 ? ' · tour ' ~ bop.lap : '' }} · {{ cur.team.emoji }} {{ cur.team.name }}</small>
+                <strong>{{ cur.player.name }}</strong>
+            </div>
+        </div>
+        <div class="bop-wheel {{ bop.challenge ? 'is-landed' : 'is-waiting' }}" data-bopit-target="wheel">
+            <small>Défi</small>
+            <b data-bopit-target="label">{{ bop.challenge ? bop.challenge.label : '🎰 La roulette va tourner…' }}</b>
+            <span class="bop-card__mult" data-bopit-target="mult" {{ bop.challenge ? '' : 'hidden' }}>× {{ bop.challenge ? bop.challenge.mult : 1 }}</span>
+        </div>
+        {% if bop.next %}<p class="muted">Ensuite : {{ bop.next.team.emoji }} {{ bop.next.player.name }}</p>{% endif %}
+    {% endif %}
+    <div class="bop-side">
+        {% if bop.best %}<p class="bop-record">🏆 Record : <b>{{ bop.best.player }}</b> · {{ bop.best.points }} pts <small>({{ bop.best.raw }}{{ bop.best.mult > 1 ? ' × ' ~ bop.best.mult : '' }})</small></p>{% endif %}
+        {% if bop.turns %}
+            <ul class="bop-turns">
+                {% for t in bop.turns|slice(0, 5) %}
+                    {% set tt = game.teams|filter(x => x.id == t.team)|first %}
+                    <li style="--team: {{ tt ? tt.color : '#fff' }}"><span>{{ tt ? tt.emoji : '' }} {{ t.player }}</span><small>{{ t.challenge }}</small><b>{{ t.raw }}{{ t.mult > 1 ? ' ×' ~ t.mult : '' }} = {{ t.points }}</b></li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+</section>

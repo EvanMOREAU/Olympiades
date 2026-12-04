@@ -20,12 +20,14 @@
     {% elseif round.status.value == 'playing' and not round.type.duel %}
         {% if round.type.value == 'doublage_express' %}{% include 'player/_dubbing.html.twig' %}{% endif %}
         {% include 'player/_scored_me.html.twig' %}
+        {% if not round.type.hasOwnScoring %}
         <div class="miniscore">
             {% for t in game.teams %}
                 <div style="--team: {{ t.color }}"><span>{{ t.emoji }}</span><strong>{{ round.miniScore(t) }}</strong></div>
                 {% if loop.first %}<small>points d'épreuve</small>{% endif %}
             {% endfor %}
         </div>
+        {% endif %}
 
     {% elseif round.status.value == 'playing' %}
         {% set opponent = round.opponentOf(team) %}

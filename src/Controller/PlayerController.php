@@ -4,10 +4,13 @@ namespace App\Controller;
 
 use App\Entity\Game;
 use App\Entity\Player;
+use App\Entity\Round;
 use App\Entity\RoundParticipant;
 use App\Repository\GameRepository;
 use App\Service\GameException;
 use App\Entity\Team;
+use App\Service\BlindTestManager;
+use App\Service\BopItManager;
 use App\Service\DubbingManager;
 use App\Service\GameManager;
 use App\Service\RoundManager;
@@ -26,6 +29,8 @@ class PlayerController extends AbstractController
         private readonly GameManager $manager,
         private readonly RoundManager $rounds,
         private readonly DubbingManager $dubbing,
+        private readonly BlindTestManager $blindTest,
+        private readonly BopItManager $bopIt,
     ) {
     }
 
@@ -140,7 +145,7 @@ class PlayerController extends AbstractController
      *   uniquement pour l'équipe qu'ils surveillent.
      * - Joueur en piste : peut tirer sa propre carte (mot interdit, vendeur…).
      */
-    #[Route('/j/{code}/arbitre/{action}', name: 'player_referee', methods: ['POST'], requirements: ['action' => 'rire|deux|rien|ajuster|terminer|preparer|demarrer|annuler|cloturer|soiree|remplacer|retirer|carte|acteur|chrono|video|projection'])]
+    #[Route('/j/{code}/arbitre/{action}', name: 'player_referee', methods: ['POST'], requirements: ['action' => 'rire|deux|rien|ajuster|terminer|preparer|demarrer|annuler|cloturer|soiree|remplacer|retirer|carte|acteur|chrono|video|projection|blindtest|bopit'])]
     public function referee(string $code, string $action, Request $request): JsonResponse
     {
         if ('XMLHttpRequest' !== $request->headers->get('X-Requested-With')) {
@@ -194,6 +199,12 @@ class PlayerController extends AbstractController
             if (\in_array($action, ['rire', 'ajuster', 'acteur'], true) || ('carte' === $action && 'team' === $round->getType()->cardMode())) {
                 $team = $teamById((int) $request->request->get('team')) ?? throw new GameException('Équipe inconnue.');
             }
+            if ('blindtest' === $action && 'marquer' === $request->request->get('op')) {
+                $team = $teamById((int) $request->request->get('team')) ?? throw new GameException('Équipe inconnue.');
+            }
+            if ('bopit' === $action && 'score' === $request->request->get('op')) {
+                $team = $this->bopIt->current($round)?->getTeam() ?? throw new GameException('Aucun joueur en lice.');
+            }
             if (\in_array($action, ['remplacer', 'retirer'], true)) {
                 $participant = $round->getParticipants()->findFirst(static fn (int $k, RoundParticipant $p) => $p->getId() === (int) $request->request->get('participant'));
                 $team = $participant?->getTeam() ?? throw new GameException('Joueur inconnu.');
@@ -218,6 +229,13 @@ class PlayerController extends AbstractController
                 'acteur' => $this->rounds->nextActor($round, $team),
                 'video' => $this->rounds->video($round, '1' === $request->request->get('stop')),
                 'projection' => $this->dubbing->show($round, (string) $request->request->get('op')),
+                'blindtest' => $this->blindTestAction($round, (string) $request->request->get('op'), $team, $request),
+                'bopit' => match ((string) $request->request->get('op')) {
+                    'defi' => $this->bopIt->draw($round),
+                    'score' => $this->bopIt->score($round, (int) $request->request->get('score', -1)),
+                    'passer' => $this->bopIt->skip($round),
+                    default => throw new GameException('Action inconnue.'),
+                },
                 'chrono' => $this->rounds->timer($round, '1' === $request->request->get('stop')),
                 'remplacer' => $this->rounds->substitute(
                     $round,
@@ -268,6 +286,42 @@ class PlayerController extends AbstractController
         }
 
         return new JsonResponse(['ok' => true]);
+    }
+
+    /** Blind test, côté joueur : envoyer sa liste de musiques reconnues (pendant la restitution). */
+    #[Route('/j/{code}/blindtest/liste', name: 'player_blind_answers', methods: ['POST'])]
+    public function blindAnswers(string $code, Request $request): JsonResponse
+    {
+        if ('XMLHttpRequest' !== $request->headers->get('X-Requested-With')) {
+            return new JsonResponse(['ok' => false, 'error' => 'Requête invalide.'], 400);
+        }
+        [$game, $player] = $this->context($code, $request);
+        if (null === $player) {
+            return new JsonResponse(['ok' => false, 'error' => 'Tu ne fais pas partie de cette partie.'], 403);
+        }
+        try {
+            $round = $game->getCurrentRound() ?? throw new GameException('Aucune épreuve en cours.');
+            $this->blindTest->submitAnswers($round, $player, (string) $request->request->get('answers', ''));
+        } catch (GameException $e) {
+            return new JsonResponse(['ok' => false, 'error' => $e->getMessage()], 422);
+        }
+
+        return new JsonResponse(['ok' => true]);
+    }
+
+    /** Commandes de l'arbitre pour le blind test. */
+    private function blindTestAction(Round $round, string $op, ?Team $team, Request $request): void
+    {
+        match ($op) {
+            'manches' => $this->blindTest->setMax($round, (int) $request->request->get('value')),
+            'lancer' => $this->blindTest->startManche($round),
+            'passer' => $this->blindTest->listenNext($round),
+            'stop' => $this->blindTest->stopListening($round),
+            'reveler' => $this->blindTest->startReveal($round),
+            'suivante' => $this->blindTest->revealNext($round),
+            'marquer' => $this->blindTest->mark($round, $team ?? throw new GameException('Équipe inconnue.'), (int) $request->request->get('track'), '1' === $request->request->get('found')),
+            default => throw new GameException('Action inconnue.'),
+        };
     }
 
     /** @return array{0: Game, 1: ?Player} */

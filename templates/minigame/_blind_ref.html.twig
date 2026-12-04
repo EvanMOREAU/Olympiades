@@ -1,0 +1,80 @@
+{# Commandes de l'arbitre pour le blind test. Variables : game, round, player, watched. #}
+{% set bt = blind_view(round) %}
+{% set m = bt.manche %}
+<section class="ref-help blind-ref">
+    <h2 class="card__title">🎧 Blind test</h2>
+    {% include 'minigame/_blind_manches.html.twig' with {team: null} %}
+
+    {% if bt.library == 0 %}
+        <p class="alert">Aucune musique dans <code>public/blind_test</code> : ajoute les extraits (« Artiste - Titre.mp3 ») sur l'ordinateur de l'écran.</p>
+    {% endif %}
+
+    {% if m is null or m.phase == 'done' %}
+        {% if m %}{% include 'minigame/_blind_result.html.twig' with {team: null} %}{% endif %}
+        {% if bt.can_start %}
+            <button type="button" class="btn btn--gold btn--block btn--xl" data-action="referee#blind" data-referee-op-param="lancer">
+                🎧 Lancer la manche {{ (m ? m.n : 0) + 1 }}{{ bt.next_is_bonus ? ' bonus 🎁' : '' }}
+            </button>
+            <p class="muted small">{{ bt.next_is_bonus ? 'Le vainqueur est déjà connu : cette manche rapporte des points bonus.' : 'Exige le silence avant de lancer : les 10 extraits s\'enchaînent sur l\'écran.' }}</p>
+        {% elseif bt.over %}
+            <p class="turn-note">Toutes les manches sont jouées : termine l'épreuve ci-dessous.</p>
+        {% endif %}
+
+    {% elseif m.phase == 'listen' %}
+        <p class="blind-count">🔊 Extrait <b>{{ m.index + 1 }}</b> / {{ m.total }}{{ m.bonus ? ' · manche bonus' : '' }}</p>
+        <p class="muted small">L'écran enchaîne tout seul. Surveille le silence !</p>
+        <div class="ref-duo">
+            <button type="button" class="btn-duo btn-duo--both" data-action="referee#blind" data-referee-op-param="passer"><span class="btn-duo__emoji">⏭</span><b>Extrait suivant</b><small>si celui-ci bloque</small></button>
+            <button type="button" class="btn-duo btn-duo--none" data-action="referee#blindConfirm" data-referee-op-param="stop" data-referee-label-param="Confirmer : couper l'écoute"><span class="btn-duo__emoji">⏹</span><b>Couper l'écoute</b><small>passer à l'écriture</small></button>
+        </div>
+
+    {% elseif m.phase == 'recall' %}
+        {% set done = bt.submitted|filter(v => v)|length %}
+        <p class="blind-count">✍️ <b>{{ done }}</b> / {{ bt.submitted|length }} listes envoyées</p>
+        {% for team in game.teams %}
+            <p class="blind-who" style="--team: {{ team.color }}">{{ team.emoji }}
+                {% for p in round.lineup(team) %}<span class="{{ bt.submitted[p.player.id] ?? false ? 'is-done' : '' }}">{{ p.player.name }}</span>{% endfor %}
+            </p>
+        {% endfor %}
+        <p class="muted small">Lance le chrono de restitution (en haut) si besoin, puis révèle les musiques.</p>
+        <button type="button" class="btn btn--gold btn--block btn--lg" data-action="referee#blindConfirm" data-referee-op-param="reveler" data-referee-label-param="Confirmer : plus de modifications, on révèle">🔎 Révéler les musiques</button>
+
+    {% elseif m.phase == 'reveal' %}
+        {% set cur = bt.tracks[m.index] %}
+        <p class="kicker">Musique {{ m.index + 1 }} / {{ m.total }}</p>
+        <p class="blind-now"><b>{{ cur.title }}</b>{% if cur.artist %}<small>{{ cur.artist }}</small>{% endif %}</p>
+        {% for tr in bt.tracks|filter(t => t.revealed)|reverse %}
+            <div class="blind-judge {{ loop.first ? 'is-current' : '' }}">
+                {% if not loop.first %}<p class="blind-judge__title">{{ tr.n }}. {{ tr.title }}{% if tr.artist %} · <small>{{ tr.artist }}</small>{% endif %}</p>{% endif %}
+                {% for team in watched %}
+                    {% set yes = tr.found[team.id] %}
+                    <div class="blind-judge__row" style="--team: {{ team.color }}">
+                        <span class="blind-judge__team">{{ team.emoji }}</span>
+                        <span class="blind-judge__who">
+                            {% for f in tr.finders[team.id] %}<span>{{ f.name }} : « {{ f.answer }} »</span>{% else %}<span class="muted">aucune réponse reconnue</span>{% endfor %}
+                            {% if tr.corrected[team.id] ?? false %}<em>corrigé</em>{% endif %}
+                        </span>
+                        <button type="button" class="blind-toggle {{ yes ? 'is-yes' : 'is-no' }}" data-action="referee#blindMark"
+                                data-referee-team-param="{{ team.id }}" data-referee-track-param="{{ tr.n - 1 }}" data-referee-found-param="{{ yes ? '0' : '1' }}"
+                                aria-label="{{ yes ? 'Marquer comme non trouvée' : 'Marquer comme trouvée' }}">{{ yes ? '✅ Trouvée' : '❌ Ratée' }}</button>
+                    </div>
+                {% endfor %}
+            </div>
+            {% if loop.first %}
+                <button type="button" class="btn btn--gold btn--block btn--lg" data-action="referee#blind" data-referee-op-param="suivante">
+                    {{ m.index + 1 < m.total ? '▶ Musique suivante' : '🏁 Fin de la manche' }}
+                </button>
+                {% if not loop.last %}<details class="ref-fold" data-action="toggle->referee#menu"><summary>✏️ Corriger une musique précédente</summary>{% endif %}
+            {% endif %}
+            {% if loop.last and not loop.first %}</details>{% endif %}
+        {% endfor %}
+        <details class="ref-fold" data-action="toggle->referee#menu">
+            <summary>📝 Listes des joueurs</summary>
+            {% for team in watched %}
+                {% for p in round.lineup(team) %}
+                    <p class="blind-list" style="--team: {{ team.color }}"><b>{{ team.emoji }} {{ p.player.name }}</b> : {{ (bt.answers[p.player.id] ?? [])|join(' · ')|default('—') }}</p>
+                {% endfor %}
+            {% endfor %}
+        </details>
+    {% endif %}
+</section>

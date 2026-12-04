@@ -701,3 +701,123 @@ a.open-game:active { background: rgba(255, 201, 74, .18); }
 .dubshow__team h4 { margin: 0 0 .2rem; }
 .dubshow__row { display: flex; justify-content: space-between; gap: .6rem; font-size: .95rem; }
 .dubshow__row small { opacity: .7; text-align: right; }
+
+/* ---------- Blind test ---------------------------------------------------- */
+.blind-manches { list-style: none; display: flex; justify-content: center; gap: .5rem; margin: 0 0 1rem; padding: 0; flex-wrap: wrap; }
+.blind-manches li { --team: var(--muted); display: grid; justify-items: center; min-width: 6.5rem; padding: .45rem .7rem; border-radius: 14px; border: 2px solid color-mix(in srgb, var(--team) 70%, transparent); background: color-mix(in srgb, var(--team) 14%, rgba(0, 0, 0, .25)); line-height: 1.15; }
+.blind-manches small { color: var(--muted); font-size: .75rem; text-transform: uppercase; letter-spacing: .12em; }
+.blind-manches b { font-size: .95rem; }
+.blind-manches span { font: 400 .85rem var(--font-display); color: var(--muted); }
+.blind-manches .is-won { --team: var(--green); }
+.blind-manches .is-lost { --team: var(--flame); opacity: .85; }
+.blind-manches .is-draw { --team: var(--gold); }
+.blind-manches .is-live { --team: var(--gold); animation: pulse 1.8s ease-out infinite; }
+.blind-manches .is-next { border-style: dashed; opacity: .6; }
+.blind-ear { display: flex; justify-content: center; align-items: flex-end; gap: .35rem; height: 4rem; margin: .5rem 0 1rem; }
+.blind-ear span { width: .7rem; border-radius: 6px; background: linear-gradient(var(--gold), var(--gold-2)); animation: eq 1s ease-in-out infinite alternate; }
+.blind-ear span:nth-child(2n) { animation-duration: .7s; }
+.blind-ear span:nth-child(3n) { animation-duration: 1.3s; }
+.blind-ear--tv { height: 9rem; gap: .7rem; }
+.blind-ear--tv span { width: 1.4rem; }
+@keyframes eq { from { height: 15%; } to { height: 100%; } }
+.blind-count { font-size: 1.2rem; }
+.blind-count b { font: 400 1.6rem var(--font-display); color: var(--gold); }
+.blind-form { display: grid; gap: .7rem; text-align: left; }
+.blind-form__text { width: 100%; min-height: 12rem; padding: .9rem 1rem; border-radius: 16px; border: 2px solid var(--line); background: rgba(8, 12, 32, .7); color: var(--text); font: 600 1.05rem/1.5 var(--font-body); resize: vertical; }
+.blind-form__text:focus { outline: none; border-color: var(--gold); }
+.blind-form__status { margin: 0; color: var(--muted); }
+.blind-reveal { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .45rem; text-align: left; }
+.blind-reveal li { display: flex; align-items: center; gap: .7rem; padding: .55rem .7rem; border-radius: 14px; background: rgba(0, 0, 0, .28); border: 1px solid var(--line); }
+.blind-reveal li.is-current { border-color: var(--gold); box-shadow: 0 0 24px rgba(255, 201, 74, .25); }
+.blind-reveal__n { flex: none; display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%; font: 400 .85rem var(--font-display); color: var(--ink); background: var(--gold); }
+.blind-reveal__label { flex: 1; min-width: 0; display: grid; line-height: 1.2; }
+.blind-reveal__label small { color: var(--muted); }
+.blind-reveal__teams { display: flex; gap: .3rem; }
+.blind-tick { display: inline-flex; align-items: center; gap: .2rem; padding: .15rem .45rem; border-radius: 999px; font-size: .85rem; border: 1px solid color-mix(in srgb, var(--team) 60%, transparent); }
+.blind-tick.is-no { opacity: .55; }
+.blind-tick--big { display: grid; justify-items: center; padding: .6rem 1.2rem; font-size: 1.3rem; font-weight: 800; border-width: 2px; background: color-mix(in srgb, var(--team) 16%, transparent); }
+.blind-tick--big small { font-size: .9rem; font-weight: 600; color: var(--muted); }
+.blind-result { --team: var(--gold); margin: .5rem 0 1rem; padding: 1rem; border-radius: 20px; text-align: center; border: 2px solid var(--team); background: color-mix(in srgb, var(--team) 14%, transparent); }
+.blind-result__emoji { font-size: 3rem; line-height: 1; }
+.blind-result h2 { font: 400 clamp(1.3rem, 4vw, 2.2rem)/1.1 var(--font-display); text-transform: uppercase; color: var(--team); margin: .3rem 0; }
+.blind-result__score { display: flex; justify-content: center; gap: 1.2rem; flex-wrap: wrap; margin: 0; }
+.blind-result__score b { font: 400 1.3em var(--font-display); color: var(--team); }
+.blind-ref .alert code { font-size: .9em; }
+.blind-who { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin: .3rem 0; }
+.blind-who span { padding: .1rem .5rem; border-radius: 999px; font-size: .85rem; border: 1px dashed var(--line); color: var(--muted); }
+.blind-who span.is-done { border: 1px solid var(--team); color: var(--text); background: color-mix(in srgb, var(--team) 20%, transparent); }
+.blind-who span.is-done::before { content: '✅ '; }
+.blind-now { display: grid; margin: 0 0 .8rem; font-size: 1.3rem; line-height: 1.2; }
+.blind-now small { color: var(--muted); font-size: 1rem; }
+.blind-judge { display: grid; gap: .4rem; margin: .6rem 0; }
+.blind-judge__title { margin: .4rem 0 0; font-weight: 700; text-align: left; }
+.blind-judge__row { display: flex; align-items: center; gap: .6rem; padding: .5rem .6rem; border-radius: 14px; border: 2px solid color-mix(in srgb, var(--team) 60%, transparent); background: color-mix(in srgb, var(--team) 10%, transparent); text-align: left; }
+.blind-judge__team { font-size: 1.4rem; }
+.blind-judge__who { flex: 1; min-width: 0; display: grid; font-size: .85rem; line-height: 1.3; overflow-wrap: anywhere; }
+.blind-judge__who em { color: var(--gold); font-size: .75rem; }
+.blind-toggle { flex: none; min-width: 7.2rem; padding: .7rem .6rem; border-radius: 12px; border: 2px solid; font: 800 .95rem var(--font-body); cursor: pointer; color: var(--text); }
+.blind-toggle.is-yes { border-color: var(--green); background: rgba(61, 220, 151, .2); }
+.blind-toggle.is-no { border-color: var(--flame); background: rgba(255, 90, 60, .15); }
+.blind-list { margin: .3rem 0; text-align: left; font-size: .9rem; overflow-wrap: anywhere; }
+.blind-tv { position: relative; text-align: center; }
+.blind-board { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem; margin-bottom: 1.2rem; }
+.blind-board .blind-manches { margin: 0; }
+.blind-team { padding: .8rem; border-radius: var(--radius); border: 2px solid var(--team); background: color-mix(in srgb, var(--team) 14%, transparent); display: grid; justify-items: center; line-height: 1.1; }
+.blind-team__name { font: 400 1.2rem var(--font-display); text-transform: uppercase; }
+.blind-team__wins { font: 400 clamp(2.6rem, 6vw, 4.5rem)/1 var(--font-display); color: var(--team); }
+.blind-team small { color: var(--muted); }
+.blind-stage { position: relative; padding: 1rem 0; }
+.blind-stage .display small { font-size: .5em; color: var(--muted); }
+.blind-dots { list-style: none; display: flex; justify-content: center; gap: .6rem; padding: 0; margin: 1rem 0; }
+.blind-dots li { width: 1.1rem; height: 1.1rem; border-radius: 50%; border: 2px solid var(--line); }
+.blind-dots li.is-done { background: var(--muted); border-color: var(--muted); }
+.blind-dots li.is-on { background: var(--gold); border-color: var(--gold); box-shadow: 0 0 18px var(--gold); }
+.blind-shh { font: 400 clamp(1.2rem, 2.6vw, 2rem) var(--font-display); color: var(--flame); text-transform: uppercase; animation: shh 2.4s ease-in-out infinite; }
+@keyframes shh { 50% { opacity: .55; } }
+.blind-countdown { position: absolute; inset: 0; display: grid; place-items: center; font: 400 clamp(8rem, 22vw, 16rem)/1 var(--font-display); color: var(--gold); background: rgba(11, 16, 38, .82); border-radius: var(--radius); text-shadow: 0 0 50px rgba(255, 201, 74, .7); z-index: 3; }
+.blind-countdown[hidden] { display: none; }
+.blind-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1.5rem; text-align: left; }
+.blind-col { padding: 1rem 1.2rem; border-radius: var(--radius); border: 2px solid var(--team); background: color-mix(in srgb, var(--team) 12%, transparent); }
+.blind-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; font-size: 1.15rem; }
+.blind-col li { color: var(--muted); }
+.blind-col li.is-done { color: var(--text); font-weight: 700; }
+.blind-card { position: relative; max-width: 900px; margin: 1rem auto; padding: 2rem 1.5rem 1.5rem; border-radius: 28px; border: 3px solid var(--gold); background: linear-gradient(160deg, rgba(255, 201, 74, .16), rgba(0, 0, 0, .3)); box-shadow: 0 0 60px rgba(255, 201, 74, .25); animation: pop .5s cubic-bezier(.2, .8, .3, 1.3); }
+.blind-card__n { position: absolute; top: -1.2rem; left: 50%; transform: translateX(-50%); display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; font: 400 1.2rem var(--font-display); color: var(--ink); background: var(--gold); }
+.blind-card__title { font: 400 clamp(2rem, 5vw, 4rem)/1.05 var(--font-display); text-transform: uppercase; margin: .3rem 0; }
+.blind-card__artist { font-size: clamp(1.2rem, 2.6vw, 2rem); color: var(--muted); font-weight: 700; }
+.blind-card__teams { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+.blind-tally { display: flex; justify-content: center; gap: 2rem; font-size: 1.3rem; }
+.blind-tally b { font: 400 1.5em var(--font-display); color: var(--team); }
+.blind-unlock { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 4; }
+.blind-unlock[hidden] { display: none; }
+@keyframes pop { from { transform: scale(.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* ---------- Défi Bop It --------------------------------------------------- */
+.bop-tv { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(260px, 1fr); gap: 1rem 2rem; align-items: center; margin: 0 0 1.5rem; }
+.bop-player { --team: var(--gold); display: flex; align-items: center; justify-content: center; gap: 1.2rem; text-align: left; }
+.bop-player small { display: block; color: var(--muted); font-weight: 700; }
+.bop-player strong { font: 400 clamp(2rem, 5vw, 3.6rem)/1 var(--font-display); text-transform: uppercase; color: var(--team); }
+.bop-wheel, .bop-card { position: relative; display: grid; justify-items: center; gap: .3rem; margin: 1rem auto; padding: 1.4rem 1.2rem; max-width: 760px; border-radius: 26px; border: 3px solid var(--violet); background: linear-gradient(160deg, rgba(124, 92, 255, .25), rgba(0, 0, 0, .3)); text-align: center; }
+.bop-wheel small, .bop-card small { text-transform: uppercase; letter-spacing: .2em; font-weight: 700; color: var(--muted); }
+.bop-wheel b { font: 400 clamp(1.6rem, 4vw, 3rem)/1.1 var(--font-display); text-transform: uppercase; }
+.bop-card b { font-size: 1.3rem; line-height: 1.2; }
+.bop-wheel.is-spinning { border-color: var(--gold); animation: shake .12s linear infinite; }
+.bop-wheel.is-spinning b { color: var(--gold); }
+.bop-wheel.is-landed { border-color: var(--gold); box-shadow: 0 0 60px rgba(255, 201, 74, .35); }
+.bop-wheel.is-waiting b { color: var(--muted); font-size: clamp(1.2rem, 3vw, 2rem); }
+.bop-card__mult { font: 400 clamp(1.6rem, 4vw, 2.6rem)/1 var(--font-display); color: var(--gold); text-shadow: 0 0 20px rgba(255, 201, 74, .6); }
+.bop-side { display: grid; gap: .8rem; }
+.bop-record { margin: 0; padding: .7rem 1rem; border-radius: 16px; background: rgba(255, 201, 74, .12); border: 1px solid var(--gold); }
+.bop-turns { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; text-align: left; }
+.bop-turns li { display: grid; grid-template-columns: 1fr auto; padding: .45rem .8rem; border-radius: 12px; border-left: 4px solid var(--team); background: rgba(0, 0, 0, .28); }
+.bop-turns small { grid-column: 1; color: var(--muted); font-size: .8rem; }
+.bop-turns b { grid-row: 1 / span 2; grid-column: 2; align-self: center; font: 400 1.1rem var(--font-display); color: var(--team); }
+.bop-ref { display: grid; gap: .6rem; }
+.bop-now { --team: var(--gold); margin: 0; font-size: 1.4rem; }
+.bop-now b { color: var(--team); }
+.bop-score { display: grid; grid-template-columns: 1fr auto; gap: .6rem; align-items: end; text-align: left; }
+.bop-score input { font: 400 1.6rem var(--font-display); text-align: center; }
+@keyframes shake { 0% { transform: translateX(-2px); } 50% { transform: translateX(2px); } 100% { transform: translateX(-2px); } }
+@media (max-width: 900px) {
+    .bop-tv, .blind-board, .blind-columns { grid-template-columns: 1fr; }
+}

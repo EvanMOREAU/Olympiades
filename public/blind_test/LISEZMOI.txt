@@ -1,0 +1,13 @@
+Extraits du blind test
+======================
+
+Dépose ici les extraits musicaux (mp3, m4a, ogg, wav…), un fichier par musique, nommé :
+
+    Artiste - Titre.mp3          ex. : Stromae - Alors on danse.mp3
+
+- Le titre et l'interprète affichés à la révélation viennent du nom du fichier, et servent
+  à reconnaître automatiquement les réponses des joueurs (titre OU interprète).
+- Chaque manche tire 10 extraits au hasard, sans jamais reprendre ceux des manches précédentes :
+  prévois 30 extraits pour 3 manches.
+- L'écran joue chaque fichier depuis le début, 40 secondes au maximum : coupe tes extraits
+  à la durée voulue (15 à 20 secondes, c'est bien).

@@ -1,0 +1,18 @@
+{# Résultat de la dernière manche jouée. Variables : bt, game, team (facultatif). #}
+{% set h = bt.history|last %}
+{% if h %}
+    {% set w = h.winner ? game.teams|filter(t => t.id == h.winner)|first : null %}
+    <div class="blind-result" {% if w %}style="--team: {{ w.color }}"{% endif %}>
+        {% if w is null %}
+            <div class="blind-result__emoji">🤝</div><h2>Manche {{ h.n }} nulle</h2>
+        {% elseif team|default(null) %}
+            <div class="blind-result__emoji">{{ w is same as(team) ? '🏅' : '😤' }}</div>
+            <h2>Manche {{ h.n }} {{ w is same as(team) ? 'gagnée' : 'perdue' }}&nbsp;!{{ h.bonus ? ' 🎁' : '' }}</h2>
+        {% else %}
+            <div class="blind-result__emoji">{{ w.emoji }}</div><h2>{{ w.name }} gagne la manche {{ h.n }}{{ h.bonus ? ' bonus' : '' }}&nbsp;!</h2>
+        {% endif %}
+        <p class="blind-result__score">
+            {% for t in game.teams %}<span style="--team: {{ t.color }}">{{ t.emoji }} <b>{{ h.found[t.id] ?? 0 }}</b> musique{{ (h.found[t.id] ?? 0) > 1 ? 's' : '' }}</span>{% endfor %}
+        </p>
+    </div>
+{% endif %}

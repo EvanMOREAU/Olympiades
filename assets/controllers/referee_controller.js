@@ -67,6 +67,38 @@ export default class extends Controller {
         this.send('projection', { op: event.params.op });
     }
 
+    /** Blind test : lancer une manche, passer un extrait, révéler… (op + value éventuelle). */
+    blind(event) {
+        this.send('blindtest', { op: event.params.op, value: event.params.value ?? '' });
+    }
+
+    blindConfirm(event) {
+        this.confirmThen(event.currentTarget, event.params.label, () => this.send('blindtest', { op: event.params.op }));
+    }
+
+    /** Blind test : l'équipe a trouvé (ou non) cette musique. */
+    blindMark(event) {
+        this.send('blindtest', { op: 'marquer', team: event.params.team, track: event.params.track, found: event.params.found });
+    }
+
+    /** Défi Bop It : tirer le défi, passer un joueur. */
+    bop(event) {
+        this.send('bopit', { op: event.params.op });
+    }
+
+    bopConfirm(event) {
+        this.confirmThen(event.currentTarget, event.params.label, () => this.send('bopit', { op: event.params.op }));
+    }
+
+    /** Défi Bop It : score annoncé par le jouet. */
+    bopScore(event) {
+        event.preventDefault();
+        const input = event.currentTarget.elements.score;
+        this.send('bopit', { op: 'score', score: input.value });
+        input.value = '';
+        input.blur();
+    }
+
     /** Tirer la carte suivante (joueur en piste ou arbitre qui surveille l'équipe). */
     card(event) {
         this.send('carte', { team: event.params.team ?? '' });

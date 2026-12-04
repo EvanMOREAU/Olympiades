@@ -1,0 +1,51 @@
+{# Blind test sur le téléphone d'un joueur (arbitre compris). Variables : game, round, player. #}
+{% set bt = blind_view(round) %}
+{% set m = bt.manche %}
+{% set team = player.team %}
+{% set me = round.participantFor(player) %}
+
+{% include 'minigame/_blind_manches.html.twig' %}
+
+{% if m is null or (m.phase == 'done' and bt.can_start) %}
+    {% if m %}{% include 'minigame/_blind_result.html.twig' %}{% endif %}
+    <div class="my-team__emoji">🎧</div>
+    <h1 class="vote__title">{{ m ? 'Prochaine manche' : 'Prêts ?' }}{{ bt.next_is_bonus ? ' (bonus)' : '' }}</h1>
+    <p>10 extraits vont s'enchaîner. <b>Pas un mot, pas un geste</b> à tes coéquipiers, et rien à écrire pendant l'écoute&nbsp;!</p>
+
+{% elseif m.phase == 'listen' %}
+    <div class="blind-ear" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+    <h1 class="vote__title">🤫 Écoute…</h1>
+    <p class="blind-count">Extrait <b>{{ m.index + 1 }}</b> / {{ m.total }}</p>
+    <p class="muted">Retiens un maximum de musiques. Interdit de communiquer et de noter quoi que ce soit !</p>
+
+{% elseif m.phase == 'recall' %}
+    {% include 'game/_timer.html.twig' %}
+    {% if me %}
+        {% set mine = bt.answers[player.id] ?? null %}
+        <h1 class="vote__title">✍️ Qu'as-tu reconnu&nbsp;?</h1>
+        <p class="muted small">Une musique par ligne : le titre, l'interprète, ou les deux. Toujours sans parler à tes coéquipiers !</p>
+        <form class="blind-form" data-controller="blindanswers"
+              data-blindanswers-url-value="{{ path('player_blind_answers', {code: game.code}) }}"
+              data-blindanswers-key-value="blind-{{ round.id }}-{{ m.n }}-{{ player.id }}"
+              data-action="submit->blindanswers#send">
+            <div data-morph-skip>
+                <textarea class="blind-form__text" rows="8" maxlength="2000" placeholder="Ex. : Alors on danse&#10;Céline Dion&#10;…"
+                          data-blindanswers-target="text" data-action="input->blindanswers#changed blur->blindanswers#send">{{ mine ? mine|join("\n") : '' }}</textarea>
+            </div>
+            <p class="blind-form__status small" data-blindanswers-target="status">{{ mine is not null ? '✅ Liste envoyée (' ~ mine|length ~ ' musique' ~ (mine|length > 1 ? 's' : '') ~ ') : tu peux encore la compléter.' : 'Ta liste est envoyée automatiquement.' }}</p>
+            <button type="submit" class="btn btn--gold btn--block btn--lg">📨 Envoyer ma liste</button>
+        </form>
+    {% else %}
+        <div class="my-team__emoji">✍️</div>
+        <h1 class="vote__title">Restitution</h1>
+        <p class="muted">Les joueurs écrivent les musiques dont ils se souviennent.</p>
+    {% endif %}
+
+{% elseif m.phase == 'reveal' %}
+    <h1 class="vote__title">🔎 Révélation</h1>
+    {% include 'minigame/_blind_reveal_list.html.twig' with {teams: game.teams} %}
+
+{% else %}
+    {% include 'minigame/_blind_result.html.twig' %}
+    {% if bt.over %}<p class="muted">Toutes les manches sont jouées : l'arbitre va annoncer le résultat.</p>{% endif %}
+{% endif %}

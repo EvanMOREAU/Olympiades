@@ -1,0 +1,20 @@
+{# Bandeau des manches du blind test : gagnée / perdue / nulle / à venir. Variables : bt, game, team (facultatif : point de vue d'une équipe). #}
+<ol class="blind-manches">
+    {% for i in 1..bt.max %}
+        {% set h = bt.history|filter(x => x.n == i)|first %}
+        {% set live = bt.manche and bt.manche.n == i and bt.manche.phase != 'done' %}
+        {% if h %}
+            {% set w = h.winner ? game.teams|filter(t => t.id == h.winner)|first : null %}
+            {% if team|default(null) %}
+                {% set cls = w is null ? 'is-draw' : (w is same as(team) ? 'is-won' : 'is-lost') %}
+                {% set txt = w is null ? 'nulle' : (w is same as(team) ? 'gagnée' : 'perdue') %}
+            {% else %}
+                {% set cls = w is null ? 'is-draw' : 'is-won' %}
+                {% set txt = w is null ? 'nulle' : w.emoji ~ ' ' ~ w.name %}
+            {% endif %}
+            <li class="{{ cls }}" {% if w %}style="--team: {{ w.color }}"{% endif %}><small>Manche {{ i }}{{ h.bonus ? ' 🎁' : '' }}</small><b>{{ txt }}</b><span>{% for t in game.teams %}{{ not loop.first ? ' – ' : '' }}{{ h.found[t.id] ?? 0 }}{% endfor %}</span></li>
+        {% else %}
+            <li class="{{ live ? 'is-live' : 'is-next' }}"><small>Manche {{ i }}</small><b>{{ live ? 'en cours' : 'à venir' }}</b></li>
+        {% endif %}
+    {% endfor %}
+</ol>

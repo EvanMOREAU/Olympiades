@@ -1,0 +1,89 @@
+{# Blind test sur l'écran de la télé : c'est lui qui joue les extraits (et enchaîne tout seul pendant l'écoute).
+   Aucune commande ici, tout se pilote depuis le téléphone d'un arbitre. Variables : game, round. #}
+{% set bt = blind_view(round) %}
+{% set m = bt.manche %}
+{% set phase = m ? m.phase : 'idle' %}
+<section class="blind-tv blind-tv--{{ phase }}" data-controller="blindtest"
+         data-blindtest-phase-value="{{ phase }}"
+         data-blindtest-index-value="{{ m ? m.index : 0 }}"
+         data-blindtest-key-value="{{ round.id }}-{{ m ? m.n : 0 }}-{{ m ? m.version : 0 }}"
+         data-blindtest-sources-value="{{ (phase in ['listen', 'reveal'] ? bt.tracks|map(t => t.src) : [])|json_encode|e('html_attr') }}">
+
+    <div class="blind-board">
+        {% for team in game.teams %}
+            <article class="blind-team" style="--team: {{ team.color }}">
+                <span class="blind-team__name">{{ team.emoji }} {{ team.name }}</span>
+                <strong class="blind-team__wins">{{ bt.wins[team.id] }}</strong>
+                <small>manche{{ bt.wins[team.id] > 1 ? 's' : '' }} gagnée{{ bt.wins[team.id] > 1 ? 's' : '' }}</small>
+            </article>
+            {% if loop.first %}{% include 'minigame/_blind_manches.html.twig' with {team: null} %}{% endif %}
+        {% endfor %}
+    </div>
+
+    {% if phase == 'listen' %}
+        <div class="blind-stage">
+            <p class="kicker">Manche {{ m.n }}{{ m.bonus ? ' · bonus 🎁' : '' }}</p>
+            <div class="blind-ear blind-ear--tv" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+            <h1 class="display">Extrait {{ m.index + 1 }} <small>/ {{ m.total }}</small></h1>
+            <ol class="blind-dots">{% for i in 1..m.total %}<li class="{{ i <= m.index ? 'is-done' : (i == m.index + 1 ? 'is-on' : '') }}"></li>{% endfor %}</ol>
+            <p class="blind-shh">🤫 Silence absolu : pas un mot, pas un geste&nbsp;!</p>
+            <div class="blind-countdown" data-blindtest-target="count" data-morph-skip hidden></div>
+        </div>
+
+    {% elseif phase == 'recall' %}
+        <div class="blind-stage">
+            <p class="kicker">Manche {{ m.n }} · restitution</p>
+            <h1 class="display">✍️ À vos téléphones&nbsp;!</h1>
+            <p class="lead">Écrivez toutes les musiques dont vous vous souvenez… toujours sans un mot.</p>
+            {% include 'game/_timer.html.twig' with {tv: true} %}
+            <div class="blind-columns">
+                {% for team in game.teams %}
+                    <div class="blind-col" style="--team: {{ team.color }}">
+                        <h3>{{ team.emoji }} {{ team.name }}</h3>
+                        <ul>{% for p in round.lineup(team) %}<li class="{{ bt.submitted[p.player.id] ?? false ? 'is-done' : '' }}">{{ bt.submitted[p.player.id] ?? false ? '✅' : '⏳' }} {{ p.player.name }}</li>{% endfor %}</ul>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+    {% elseif phase == 'reveal' %}
+        {% set cur = bt.tracks[m.index] %}
+        <div class="blind-stage">
+            <p class="kicker">Manche {{ m.n }} · musique {{ m.index + 1 }} / {{ m.total }}</p>
+            <div class="blind-card">
+                <span class="blind-card__n">{{ cur.n }}</span>
+                <h1 class="blind-card__title">{{ cur.title }}</h1>
+                {% if cur.artist %}<p class="blind-card__artist">{{ cur.artist }}</p>{% endif %}
+                <div class="blind-card__teams">
+                    {% for team in game.teams %}
+                        <span class="blind-tick blind-tick--big {{ cur.found[team.id] ? 'is-yes' : 'is-no' }}" style="--team: {{ team.color }}">
+                            {{ team.emoji }} {{ cur.found[team.id] ? '✅ trouvée' : '❌ ratée' }}
+                            {% if cur.found[team.id] and cur.finders[team.id] %}<small>{{ cur.finders[team.id]|map(f => f.name)|join(', ') }}</small>{% endif %}
+                        </span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% if m.index > 0 %}
+                <div class="blind-tally">
+                    {% for team in game.teams %}
+                        <span style="--team: {{ team.color }}">{{ team.emoji }} <b>{{ bt.tracks|filter(t => t.revealed and t.found[team.id])|length }}</b> / {{ m.index + 1 }}</span>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+
+    {% else %}
+        <div class="blind-stage">
+            {% if m %}{% include 'minigame/_blind_result.html.twig' with {team: null} %}{% endif %}
+            {% if bt.can_start %}
+                <h1 class="display">{{ m ? 'Manche suivante' : '🎧 Prêts pour le blind test ?' }}{{ bt.next_is_bonus ? ' : bonus 🎁' : '' }}</h1>
+                <p class="lead">{{ bt.next_is_bonus ? 'Le vainqueur est connu… mais des points bonus sont encore à prendre !' : '10 extraits, aucune communication. L\'arbitre lance l\'écoute.' }}</p>
+            {% elseif bt.over %}
+                <p class="lead">Toutes les manches sont jouées : l'arbitre va donner le résultat.</p>
+            {% endif %}
+            {% if bt.library == 0 %}<p class="alert">Aucune musique dans public/blind_test.</p>{% endif %}
+        </div>
+    {% endif %}
+
+    <button type="button" class="btn btn--gold btn--lg blind-unlock" data-blindtest-target="unlock" data-morph-skip data-action="blindtest#unlock" hidden>🔊 Activer le son et lancer l'extrait</button>
+</section>

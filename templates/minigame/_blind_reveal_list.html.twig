@@ -1,0 +1,12 @@
+{# Extraits révélés (le dernier en surbrillance) et équipes qui les ont trouvés. Variables : bt, teams. #}
+<ol class="blind-reveal">
+    {% for tr in bt.tracks|filter(t => t.revealed)|reverse %}
+        <li class="{{ loop.first and bt.manche.phase == 'reveal' ? 'is-current' : '' }}">
+            <span class="blind-reveal__n">{{ tr.n }}</span>
+            <span class="blind-reveal__label"><b>{{ tr.title }}</b>{% if tr.artist %}<small>{{ tr.artist }}</small>{% endif %}</span>
+            <span class="blind-reveal__teams">
+                {% for t in teams %}<span class="blind-tick {{ tr.found[t.id] ? 'is-yes' : 'is-no' }}" style="--team: {{ t.color }}" title="{{ t.name }}">{{ t.emoji }}{{ tr.found[t.id] ? '✅' : '❌' }}</span>{% endfor %}
+            </span>
+        </li>
+    {% endfor %}
+</ol>

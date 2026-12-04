@@ -27,6 +27,8 @@ enum MiniGame: string
     case VendeurImpossible = 'vendeur_impossible';
     case DoublageExpress = 'doublage_express';
     case BluffAnecdotes = 'bluff_anecdotes';
+    case BlindTest = 'blind_test';
+    case BopIt = 'bop_it';
 
     /** Duel avec remplacements (seule épreuve avec la mécanique « a rigolé »). */
     public function isDuel(): bool
@@ -47,6 +49,25 @@ enum MiniGame: string
     public function tagline(): string
     {
         return $this->spec()['tagline'];
+    }
+
+    /**
+     * Épreuve avec un déroulé propre piloté par l'application (manches du blind test, passages du Bop It) :
+     * les points d'épreuve ne se donnent pas à la main avec les boutons + / −.
+     */
+    public function hasOwnScoring(): bool
+    {
+        return self::BlindTest === $this;
+    }
+
+    /**
+     * Bop It : défis tirés au sort pour chaque passage, avec leur multiplicateur de score.
+     *
+     * @return list<array{label: string, mult: int}>
+     */
+    public function challenges(): array
+    {
+        return $this->spec()['challenges'] ?? [];
     }
 
     /** Points d'équipe proposés par défaut au vainqueur de l'épreuve. */
@@ -139,6 +160,7 @@ enum MiniGame: string
             self::SouffleChampion, self::MotInterdit, self::MomiePapier => 60,
             self::VendeurImpossible => 45,
             self::DefiMannequin => 10,
+            self::BlindTest => 120, // temps de restitution des listes
             default => null,
         };
     }
@@ -148,7 +170,7 @@ enum MiniGame: string
     {
         return match ($this) {
             self::JokesOfTonton, self::PlateauMystere, self::MemoirePlateau, self::CalculImpossible,
-            self::MemoireMusicale, self::DefiMannequin => false,
+            self::MemoireMusicale, self::DefiMannequin, self::BlindTest, self::BopIt => false,
             default => true,
         };
     }

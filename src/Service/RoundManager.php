@@ -9,6 +9,7 @@ use App\Entity\RoundEvent;
 use App\Entity\RoundParticipant;
 use App\Entity\Team;
 use App\Enum\GameStatus;
+use App\Enum\MiniGame;
 use App\Enum\ParticipantStatus;
 use App\Enum\RoundStatus;
 use Doctrine\ORM\EntityManagerInterface;
@@ -18,8 +19,10 @@ use Doctrine\ORM\EntityManagerInterface;
  */
 class RoundManager
 {
-    public function __construct(private readonly EntityManagerInterface $em)
-    {
+    public function __construct(
+        private readonly EntityManagerInterface $em,
+        private readonly BlindTestManager $blindTest,
+    ) {
     }
 
     /** Prépare la prochaine épreuve du programme : tire au sort les joueurs de chaque équipe (l'arbitre ne joue pas). */
@@ -173,6 +176,9 @@ class RoundManager
         if (!\in_array($delta, [-5, -1, 1, 5], true) || $team->getGame() !== $round->getGame()) {
             throw new GameException('Correction invalide.');
         }
+        if ($round->getType()->hasOwnScoring()) {
+            throw new GameException('Dans cette épreuve, les points se comptent tout seuls.');
+        }
         $this->log($round, \sprintf('%s %s%d pour %s.', $round->getType()->isDuel() ? '✏️ Correction :' : '✨', $delta > 0 ? '+' : '', $delta, $team->getName()), $team, $delta);
         $this->em->flush();
     }
@@ -181,6 +187,19 @@ class RoundManager
     public function finish(Round $round): void
     {
         $this->assertStatus($round, RoundStatus::Playing, 'L\'épreuve n\'est pas en cours.');
+        if (MiniGame::BlindTest === $round->getType()) {
+            // Blind test : la majorité des manches gagnées l'emporte, puis le plus de musiques retrouvées.
+            ['winner' => $winner, 'bonus' => $bonus] = $this->blindTest->result($round);
+            $this->applyResult($round, $winner, 'manual');
+            $extra = intdiv($round->getTeamPoints(), 2);
+            if (null !== $bonus && $extra > 0) {
+                $bonus->addScore($extra);
+                $this->log($round, \sprintf('🎁 Manche bonus : +%d points d\'équipe pour %s.', $extra, $bonus->getName()));
+            }
+            $this->em->flush();
+
+            return;
+        }
         [$a, $b] = $round->getGame()->getTeams()->toArray();
         $diff = $round->getMiniScore($a) <=> $round->getMiniScore($b);
         $this->applyResult($round, match ($diff) { 1 => $a, -1 => $b, default => null }, 'manual');

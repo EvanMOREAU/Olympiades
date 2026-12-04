@@ -7,11 +7,15 @@
     <p class="muted">{{ round.type.tagline }}</p>
 </div>
 
-{% include 'game/_timer.html.twig' with {tv: true} %}
+{% if round.type.value != 'blind_test' %}{% include 'game/_timer.html.twig' with {tv: true} %}{% endif %}
 {% if round.type.cardMode == 'all' and round.card('all') %}
     <div class="pubcard"><p class="kicker">{{ round.type.deckLabel }}</p>{% include 'player/_card.html.twig' with {card: round.card('all'), hint: false} %}</div>
 {% endif %}
 
+{% if round.type.value == 'blind_test' %}
+    {% include 'minigame/_blind_tv.html.twig' %}
+{% else %}
+{% if round.type.value == 'bop_it' %}{% include 'minigame/_bopit_tv.html.twig' %}{% endif %}
 <div class="duel">
     {% for team in game.teams %}
         <article class="fighter is-reading" style="--team: {{ team.color }}">
@@ -40,6 +44,8 @@
         {% if loop.first %}<div class="duel__vs">VS</div>{% endif %}
     {% endfor %}
 </div>
+
+{% endif %}
 
 {% if round.type.value == 'doublage_express' %}
     {% include 'game/_dubbing.html.twig' %}

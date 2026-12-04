@@ -5,6 +5,11 @@
 {% set actor = team ? round.actor(team) : null %}
 {% set isActor = me and type.hasTurns and actor is same as(me) %}
 
+{% if type.value == 'blind_test' %}
+    {% include 'minigame/_blind_phone.html.twig' %}
+{% elseif type.value == 'bop_it' %}
+    {% include 'minigame/_bopit_phone.html.twig' %}
+{% else %}
 {% include 'game/_timer.html.twig' %}
 
 {% if type.cardMode == 'all' and round.card('all') %}
@@ -40,4 +45,5 @@
     <h1 class="vote__title">Épreuve en cours</h1>
     {% if actor and type.hasTurns %}<p class="turn-note">En piste : <b>{{ actor.player.name }}</b></p>{% endif %}
     <p class="muted">Tu supportes {{ team ? team.name : 'ton équipe' }}. Fais du bruit&nbsp;!</p>
+{% endif %}
 {% endif %}
