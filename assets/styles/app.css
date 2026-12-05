@@ -426,8 +426,26 @@ select option, select optgroup { background: var(--ink-2); color: var(--text); }
 @media (max-width: 560px) {
     .brand__text { display: none; }
     .topbar--phone .brand__text, .topbar--tv .brand__text { display: inline; }
-    .joinbox { width: 100%; justify-content: center; }
     .laurel { display: none; }
+
+    /* Accueil sur téléphone */
+    .hero { min-height: 0; padding: 1.5rem 0 2rem; }
+    .hero__104 { width: min(200px, 56vw); }
+    .hero__cta { flex-direction: column; align-items: stretch; width: 100%; max-width: 22rem; gap: .9rem; }
+    .hero__cta .btn--xl { width: 100%; justify-content: center; }
+    .joinbox { display: flex; width: 100%; gap: .5rem; align-items: stretch; }
+    .joinbox__input { flex: 1; width: auto; min-width: 0; }
+    .joinbox .btn { flex: none; }
+    .scroll-hint { margin-top: 1.5rem; }
+    .section { padding: 2rem 0; }
+    .steps { gap: .9rem; }
+    .step { padding: 1.2rem 1.1rem; }
+    .stats { grid-template-columns: 1fr 1fr; gap: 1.2rem .8rem; padding: 1.3rem 1rem; }
+    .teams-teaser { flex-wrap: nowrap; gap: .6rem; }
+    .teaser { flex: 1; width: auto; padding: 1.3rem .5rem; }
+    .teaser span { font-size: 2.4rem; }
+    .teaser b { font-size: 1rem; }
+    .teaser__vs { font-size: 1.4rem; }
 }
 /* Téléphones / écrans tactiles : décor figé pour garder un défilement fluide et économiser la batterie. */
 @media (max-width: 900px), (hover: none) {
