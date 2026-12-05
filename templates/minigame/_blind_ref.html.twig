@@ -6,7 +6,7 @@
     {% include 'minigame/_blind_manches.html.twig' with {team: null} %}
 
     {% if bt.library == 0 %}
-        <p class="alert">Aucune musique dans <code>public/blind_test</code> : ajoute les extraits (« Artiste - Titre.mp3 ») sur l'ordinateur de l'écran.</p>
+        <p class="alert">Aucune musique dans <code>public/blind_test</code> : ajoute les extraits (« Artiste - Titre.mp3 », « Artiste 1, Artiste 2 et Artiste 3 - Titre.mp3 ») sur le serveur.</p>
     {% endif %}
 
     {% if m is null or m.phase == 'done' %}
@@ -47,16 +47,22 @@
             <div class="blind-judge {{ loop.first ? 'is-current' : '' }}">
                 {% if not loop.first %}<p class="blind-judge__title">{{ tr.n }}. {{ tr.title }}{% if tr.artist %} · <small>{{ tr.artist }}</small>{% endif %}</p>{% endif %}
                 {% for team in watched %}
-                    {% set yes = tr.found[team.id] %}
                     <div class="blind-judge__row" style="--team: {{ team.color }}">
-                        <span class="blind-judge__team">{{ team.emoji }}</span>
-                        <span class="blind-judge__who">
-                            {% for f in tr.finders[team.id] %}<span>{{ f.name }} : « {{ f.answer }} »</span>{% else %}<span class="muted">aucune réponse reconnue</span>{% endfor %}
-                            {% if tr.corrected[team.id] ?? false %}<em>corrigé</em>{% endif %}
-                        </span>
-                        <button type="button" class="blind-toggle {{ yes ? 'is-yes' : 'is-no' }}" data-action="referee#blindMark"
-                                data-referee-team-param="{{ team.id }}" data-referee-track-param="{{ tr.n - 1 }}" data-referee-found-param="{{ yes ? '0' : '1' }}"
-                                aria-label="{{ yes ? 'Marquer comme non trouvée' : 'Marquer comme trouvée' }}">{{ yes ? '✅ Trouvée' : '❌ Ratée' }}</button>
+                        <p class="blind-judge__head"><span class="blind-judge__team">{{ team.emoji }} {{ team.name }}</span><b>{{ tr.points[team.id] }} / {{ tr.max }} pt{{ tr.max > 1 ? 's' : '' }}</b></p>
+                        {% for part in tr.parts %}
+                            {% set yes = tr.found[team.id][part.key] %}
+                            {% set who = tr.finders[team.id][part.key] %}
+                            <button type="button" class="blind-part {{ yes ? 'is-yes' : 'is-no' }}" data-action="referee#blindMark"
+                                    data-referee-team-param="{{ team.id }}" data-referee-track-param="{{ tr.n - 1 }}" data-referee-part-param="{{ part.key }}" data-referee-found-param="{{ yes ? '0' : '1' }}"
+                                    aria-label="{{ part.label }} : {{ yes ? 'marquer comme non trouvé' : 'marquer comme trouvé' }}">
+                                <span class="blind-part__mark">{{ yes ? '✅' : '❌' }}</span>
+                                <span class="blind-part__body">
+                                    <small>{{ part.artist ? 'Artiste' : 'Titre' }}{% if tr.corrected[team.id][part.key] %} · <em>corrigé</em>{% endif %}</small>
+                                    <b>{{ part.label }}</b>
+                                    {% if who %}<span class="blind-part__who">{% for f in who %}{{ f.name }} : « {{ f.answer }} »{{ not loop.last ? ' · ' : '' }}{% endfor %}</span>{% endif %}
+                                </span>
+                            </button>
+                        {% endfor %}
                     </div>
                 {% endfor %}
             </div>

@@ -319,7 +319,7 @@ class PlayerController extends AbstractController
             'stop' => $this->blindTest->stopListening($round),
             'reveler' => $this->blindTest->startReveal($round),
             'suivante' => $this->blindTest->revealNext($round),
-            'marquer' => $this->blindTest->mark($round, $team ?? throw new GameException('Équipe inconnue.'), (int) $request->request->get('track'), '1' === $request->request->get('found')),
+            'marquer' => $this->blindTest->mark($round, $team ?? throw new GameException('Équipe inconnue.'), (int) $request->request->get('track'), (string) $request->request->get('part', 't'), '1' === $request->request->get('found')),
             default => throw new GameException('Action inconnue.'),
         };
     }

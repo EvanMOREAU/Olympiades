@@ -12,7 +12,7 @@
             <div class="blind-result__emoji">{{ w.emoji }}</div><h2>{{ w.name }} gagne la manche {{ h.n }}{{ h.bonus ? ' bonus' : '' }}&nbsp;!</h2>
         {% endif %}
         <p class="blind-result__score">
-            {% for t in game.teams %}<span style="--team: {{ t.color }}">{{ t.emoji }} <b>{{ h.found[t.id] ?? 0 }}</b> musique{{ (h.found[t.id] ?? 0) > 1 ? 's' : '' }}</span>{% endfor %}
+            {% for t in game.teams %}{% set pts = h.points[t.id] ?? 0 %}<span style="--team: {{ t.color }}">{{ t.emoji }} <b>{{ pts }}</b> point{{ pts > 1 ? 's' : '' }}</span>{% endfor %}
         </p>
     </div>
 {% endif %}

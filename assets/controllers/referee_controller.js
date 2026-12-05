@@ -78,7 +78,7 @@ export default class extends Controller {
 
     /** Blind test : l'équipe a trouvé (ou non) cette musique. */
     blindMark(event) {
-        this.send('blindtest', { op: 'marquer', team: event.params.team, track: event.params.track, found: event.params.found });
+        this.send('blindtest', { op: 'marquer', team: event.params.team, track: event.params.track, part: event.params.part, found: event.params.found });
     }
 
     /** Défi Bop It : tirer le défi, passer un joueur. */

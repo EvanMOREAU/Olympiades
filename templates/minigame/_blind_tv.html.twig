@@ -56,17 +56,24 @@
                 {% if cur.artist %}<p class="blind-card__artist">{{ cur.artist }}</p>{% endif %}
                 <div class="blind-card__teams">
                     {% for team in game.teams %}
-                        <span class="blind-tick blind-tick--big {{ cur.found[team.id] ? 'is-yes' : 'is-no' }}" style="--team: {{ team.color }}">
-                            {{ team.emoji }} {{ cur.found[team.id] ? '✅ trouvée' : '❌ ratée' }}
-                            {% if cur.found[team.id] and cur.finders[team.id] %}<small>{{ cur.finders[team.id]|map(f => f.name)|join(', ') }}</small>{% endif %}
-                        </span>
+                        {% set pts = cur.points[team.id] %}
+                        <div class="blind-tick blind-tick--big {{ pts ? 'is-yes' : 'is-no' }}" style="--team: {{ team.color }}">
+                            <span>{{ team.emoji }} +{{ pts }} pt{{ pts > 1 ? 's' : '' }}</span>
+                            <ul class="blind-parts">
+                                {% for part in cur.parts %}
+                                    {% set yes = cur.found[team.id][part.key] %}
+                                    <li class="{{ yes ? 'is-yes' : 'is-no' }}">{{ yes ? '✅' : '❌' }} {{ part.artist ? 'Artiste' : 'Titre' }}{% if cur.parts|length > 2 and part.artist %} <small>{{ part.label }}</small>{% endif %}
+                                        {% if yes and cur.finders[team.id][part.key] %}<small>· {{ cur.finders[team.id][part.key]|map(f => f.name)|join(', ') }}</small>{% endif %}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
                     {% endfor %}
                 </div>
             </div>
             {% if m.index > 0 %}
                 <div class="blind-tally">
                     {% for team in game.teams %}
-                        <span style="--team: {{ team.color }}">{{ team.emoji }} <b>{{ bt.tracks|filter(t => t.revealed and t.found[team.id])|length }}</b> / {{ m.index + 1 }}</span>
+                        <span style="--team: {{ team.color }}">{{ team.emoji }} <b>{{ bt.score[team.id] }}</b> pt{{ bt.score[team.id] > 1 ? 's' : '' }}</span>
                     {% endfor %}
                 </div>
             {% endif %}

@@ -111,8 +111,24 @@ class NewMiniGamesTest extends WebTestCase
         self::assertTrue($this->referee($client, $game, 'blindtest', ['op' => 'reveler'])['ok']);
         $client->request('GET', '/partie/'.$code.'/ecran/panneau');
         self::assertSelectorExists('.blind-card__title');
-        $client->request('GET', '/j/'.$code.'/panneau');
+        $crawler = $client->request('GET', '/j/'.$code.'/panneau');
         self::assertSelectorTextContains('.blind-ref', 'Musique 1 / 10');
+
+        // L'arbitre corrige case par case : titre, puis chaque artiste.
+        self::assertSelectorExists('.blind-part[data-referee-part-param="t"]');
+        self::assertSelectorExists('.blind-part[data-referee-part-param="a0"]');
+        $missed = $crawler->filter('.blind-part.is-no');
+        $toggle = $missed->first();
+        self::assertTrue($this->referee($client, $game, 'blindtest', [
+            'op' => 'marquer',
+            'team' => $toggle->attr('data-referee-team-param'),
+            'track' => $toggle->attr('data-referee-track-param'),
+            'part' => $toggle->attr('data-referee-part-param'),
+            'found' => '1',
+        ])['ok']);
+        $crawler = $client->request('GET', '/j/'.$code.'/panneau');
+        self::assertCount($missed->count() - 1, $crawler->filter('.blind-part.is-no'));
+        self::assertSelectorTextContains('.blind-ref', 'corrigé');
 
         // Les points d'épreuve ne se donnent pas à la main.
         self::assertFalse($this->referee($client, $game, 'ajuster', ['team' => $game->getTeams()->first()->getId(), 'delta' => 1])['ok']);

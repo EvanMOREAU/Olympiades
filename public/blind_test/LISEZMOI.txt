@@ -5,8 +5,16 @@ Dépose ici les extraits musicaux (mp3, m4a, ogg, wav…), un fichier par musiqu
 
     Artiste - Titre.mp3          ex. : Stromae - Alors on danse.mp3
 
-- Le titre et l'interprète affichés à la révélation viennent du nom du fichier, et servent
-  à reconnaître automatiquement les réponses des joueurs (titre OU interprète).
+Plusieurs artistes : sépare-les par « , », « et », « & » ou « feat. » :
+
+    Gala, Molella et Phil Jay - Freed From Desire.mp3
+
+- Le titre et les artistes affichés à la révélation viennent du nom du fichier, et servent
+  à reconnaître automatiquement les réponses des joueurs.
+- Points : 1 pour le titre, 1 par artiste (3 artistes + le titre = 4 points possibles).
+- Un nom d'artiste qui contient lui-même une virgule ou « et » (ex. « Earth, Wind & Fire »)
+  serait coupé en plusieurs artistes : écris-le sans (« Earth Wind and Fire » ne marche pas
+  non plus, préfère « Earth Wind Fire »).
 - Chaque manche tire 10 extraits au hasard, sans jamais reprendre ceux des manches précédentes :
   prévois 30 extraits pour 3 manches.
 - L'écran joue chaque fichier depuis le début, 40 secondes au maximum : coupe tes extraits

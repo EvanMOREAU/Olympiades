@@ -44,8 +44,9 @@ class BlindTestManager
 
     /**
      * Extraits disponibles : fichiers audio de public/blind_test, nommés « Artiste - Titre.mp3 ».
+     * Plusieurs artistes : « Artiste 1, Artiste 2 et Artiste 3 - Titre.mp3 » (aussi « & », « feat. », « ft. »).
      *
-     * @return list<array{id: string, title: string, artist: string, label: string, src: string}>
+     * @return list<array{id: string, title: string, artist: string, artists: list<string>, label: string, src: string}>
      */
     public function tracks(): array
     {
@@ -62,6 +63,7 @@ class BlindTestManager
                 'id' => $file,
                 'title' => $title,
                 'artist' => $artist,
+                'artists' => self::splitArtists($artist),
                 'label' => '' !== $artist ? $artist.' — '.$title : $title,
                 'src' => '/blind_test/'.rawurlencode($file),
             ];
@@ -71,7 +73,32 @@ class BlindTestManager
         return $tracks;
     }
 
-    /** @return array{id: string, title: string, artist: string, label: string, src: string}|null */
+    /** @return list<string> « Alain Chabat et Gérard Darmon » → ['Alain Chabat', 'Gérard Darmon'] */
+    public static function splitArtists(string $artist): array
+    {
+        $parts = preg_split('/\s*(?:,|&|\s(?:et|and|feat\.?|ft\.?|featuring|with|x)\s)\s*/iu', $artist) ?: [];
+
+        return array_values(array_filter(array_map('trim', $parts), static fn (string $a) => '' !== $a));
+    }
+
+    /**
+     * Ce qui rapporte des points pour un extrait : le titre (clé « t »), puis chaque artiste (« a0 », « a1 »…).
+     *
+     * @param array{title: string, artist?: string, artists?: list<string>} $track
+     *
+     * @return list<array{key: string, label: string, artist: bool}>
+     */
+    public static function parts(array $track): array
+    {
+        $parts = [['key' => 't', 'label' => $track['title'], 'artist' => false]];
+        foreach ($track['artists'] ?? self::splitArtists($track['artist'] ?? '') as $i => $artist) {
+            $parts[] = ['key' => 'a'.$i, 'label' => $artist, 'artist' => true];
+        }
+
+        return $parts;
+    }
+
+    /** @return array{id: string, title: string, artist: string, artists: list<string>, label: string, src: string}|null */
     public function findTrack(string $id): ?array
     {
         foreach ($this->tracks() as $track) {
@@ -219,17 +246,27 @@ class BlindTestManager
         }
     }
 
-    /** Correction de l'arbitre : l'équipe a-t-elle trouvé l'extrait n°$track (déjà révélé) ? */
-    public function mark(Round $round, Team $team, int $track, bool $found): void
+    /**
+     * Correction de l'arbitre : l'équipe a-t-elle trouvé le titre (« t ») ou l'artiste n° i (« ai ») de l'extrait
+     * n°$track (déjà révélé) ?
+     */
+    public function mark(Round $round, Team $team, int $track, string $part, bool $found): void
     {
-        $this->mutateManche($round, function (array $manche) use ($team, $track, $found) {
+        $this->mutateManche($round, function (array $manche) use ($team, $track, $part, $found) {
             if ('reveal' !== $manche['phase']) {
                 throw new GameException('Les corrections se font pendant la révélation.');
             }
             if ($track < 0 || $track > $manche['index']) {
                 throw new GameException('Cette musique n\'est pas encore révélée.');
             }
-            $manche['marks'][(string) $track][(string) $team->getId()] = $found;
+            $info = $this->findTrack($manche['tracks'][$track] ?? '');
+            if (null === $info || !\in_array($part, array_column(self::parts($info), 'key'), true)) {
+                throw new GameException('Réponse inconnue pour cette musique.');
+            }
+            $marks = $manche['marks'][(string) $track][(string) $team->getId()] ?? [];
+            $marks = \is_array($marks) ? $marks : [];
+            $marks[$part] = $found;
+            $manche['marks'][(string) $track][(string) $team->getId()] = $marks;
 
             return $manche;
         });
@@ -252,21 +289,24 @@ class BlindTestManager
                 return $blind;
             }
 
-            // Dernier extrait révélé : on compte et on désigne le vainqueur de la manche.
-            $found = [];
+            // Dernier extrait révélé : on compte les points (1 par titre, 1 par artiste) et on désigne le vainqueur.
+            $points = [];
             foreach ($round->getGame()->getTeams() as $team) {
-                $found[(string) $team->getId()] = \count(array_filter(array_keys($manche['tracks']), fn (int $t) => $this->isFound($round, $manche, $t, $team)));
+                $points[(string) $team->getId()] = 0;
+                foreach (array_keys($manche['tracks']) as $t) {
+                    $points[(string) $team->getId()] += $this->judge($round, $manche, $t, $team)['points'];
+                }
             }
-            arsort($found);
-            $counts = array_values($found);
-            $winnerId = (\count($counts) > 1 && $counts[0] === $counts[1]) ? null : (int) array_key_first($found);
-            $manche['found'] = $found;
+            arsort($points);
+            $counts = array_values($points);
+            $winnerId = (\count($counts) > 1 && $counts[0] === $counts[1]) ? null : (int) array_key_first($points);
+            $manche['points'] = $points;
             $manche['winner'] = $winnerId;
             $manche['phase'] = 'done';
             $blind['manches'][$i] = $manche;
 
             $winner = null === $winnerId ? null : $round->getGame()->getTeams()->findFirst(static fn (int $k, Team $t) => $t->getId() === $winnerId);
-            $score = implode(' à ', $counts);
+            $score = implode(' à ', $counts).' pt'.(max($counts ?: [0]) > 1 ? 's' : '');
             if (null === $winner) {
                 $this->log($round, \sprintf('🤝 Manche %d nulle : %s.', $i + 1, $score));
             } elseif ($manche['bonus']) {
@@ -281,7 +321,7 @@ class BlindTestManager
     }
 
     /**
-     * Résultat de l'épreuve : le plus de manches gagnées (hors bonus), puis le plus de musiques trouvées ; null = égalité.
+     * Résultat de l'épreuve : le plus de manches gagnées (hors bonus), puis le plus de points ; null = égalité.
      *
      * @return array{winner: ?Team, bonus: ?Team}
      */
@@ -298,7 +338,7 @@ class BlindTestManager
             if ('done' !== $manche['phase']) {
                 continue;
             }
-            foreach ($manche['found'] as $teamId => $count) {
+            foreach ($manche['points'] ?? $manche['found'] ?? [] as $teamId => $count) {
                 $rank[(int) $teamId][1] += $count;
             }
             if (null !== $manche['winner']) {
@@ -330,19 +370,28 @@ class BlindTestManager
         $manche = $blind['manches'][$count - 1] ?? null;
         $tracks = [];
         $submitted = [];
+        $score = [];
+        $scoreMax = 0;
+        foreach ($teams as $team) {
+            $score[$team->getId()] = 0;
+        }
         if (null !== $manche) {
             $answers = $manche['answers'];
             foreach ($manche['tracks'] as $t => $id) {
                 $revealed = 'done' === $manche['phase'] || ('reveal' === $manche['phase'] && $t <= $manche['index']);
-                $track = $this->findTrack($id) ?? ['id' => $id, 'title' => $id, 'artist' => '', 'label' => $id, 'src' => '/blind_test/'.rawurlencode($id)];
-                $row = ['n' => $t + 1, 'revealed' => $revealed, 'src' => $track['src'], 'found' => [], 'finders' => []];
+                $track = $this->findTrack($id) ?? ['id' => $id, 'title' => $id, 'artist' => '', 'artists' => [], 'label' => $id, 'src' => '/blind_test/'.rawurlencode($id)];
+                $row = ['n' => $t + 1, 'revealed' => $revealed, 'src' => $track['src'], 'found' => [], 'finders' => [], 'points' => []];
                 if ($revealed) {
-                    $row += ['title' => $track['title'], 'artist' => $track['artist'], 'label' => $track['label']];
+                    $row += ['title' => $track['title'], 'artist' => $track['artist'], 'label' => $track['label'], 'parts' => self::parts($track), 'max' => \count(self::parts($track))];
                     foreach ($teams as $team) {
-                        $row['found'][$team->getId()] = $this->isFound($round, $manche, $t, $team);
-                        $row['finders'][$team->getId()] = $this->finders($round, $manche, $track, $team);
-                        $row['corrected'][$team->getId()] = isset($manche['marks'][(string) $t][(string) $team->getId()]);
+                        $judged = $this->judge($round, $manche, $t, $team);
+                        $row['found'][$team->getId()] = $judged['found'];
+                        $row['finders'][$team->getId()] = $judged['finders'];
+                        $row['corrected'][$team->getId()] = $judged['corrected'];
+                        $row['points'][$team->getId()] = $judged['points'];
+                        $score[$team->getId()] = ($score[$team->getId()] ?? 0) + $judged['points'];
                     }
+                    $scoreMax += $row['max'];
                 }
                 $tracks[] = $row;
             }
@@ -360,7 +409,7 @@ class BlindTestManager
                 if (null !== $m['winner'] && !$m['bonus']) {
                     ++$wins[$m['winner']];
                 }
-                $history[] = ['n' => $i + 1, 'winner' => $m['winner'], 'found' => $m['found'], 'bonus' => $m['bonus']];
+                $history[] = ['n' => $i + 1, 'winner' => $m['winner'], 'points' => $m['points'] ?? $m['found'] ?? [], 'bonus' => $m['bonus']];
             }
         }
         $current = null === $manche ? null : [
@@ -377,6 +426,8 @@ class BlindTestManager
             'max' => $blind['max'],
             'manche' => $current,
             'tracks' => $tracks,
+            'score' => $score,
+            'score_max' => $scoreMax,
             'answers' => $manche['answers'] ?? [],
             'submitted' => $submitted,
             'wins' => $wins,
@@ -389,19 +440,56 @@ class BlindTestManager
     }
 
     /**
-     * Une réponse correspond-elle à l'extrait ? Titre ou interprète, sans tenir compte des accents, de la ponctuation,
-     * des articles, et avec une petite tolérance aux fautes de frappe. L'arbitre corrige les cas limites.
+     * Une réponse rapporte-t-elle au moins un point pour l'extrait (titre ou un des artistes) ?
      *
-     * @param array{title: string, artist: string} $track
+     * @param array{title: string, artist?: string, artists?: list<string>} $track
      */
     public static function matches(string $answer, array $track): bool
     {
-        $guess = self::normalize($answer);
-        if (mb_strlen($guess) < 2) {
-            return false;
+        return [] !== self::partsFound($answer, $track);
+    }
+
+    /**
+     * Ce que rapporte une ligne de réponse : clés des parties reconnues (« t » = titre, « a0 », « a1 »… = artistes).
+     * Sans tenir compte des accents, de la ponctuation, des articles, et avec une petite tolérance aux fautes de frappe.
+     * Une ligne peut tout donner à la fois : « Mark Ronson et Bruno Mars - Uptown Funk ». L'arbitre corrige les cas limites.
+     *
+     * @param array{title: string, artist?: string, artists?: list<string>} $track
+     *
+     * @return list<string>
+     */
+    public static function partsFound(string $answer, array $track): array
+    {
+        // La ligne entière, puis chacun de ses morceaux (« Artiste - Titre », « Titre par Artiste », « A, B et C »…).
+        $pieces = preg_split('/\s+[-–—\/:|]\s+|[,;()\[\]]|\s(?:par|by|de|avec|with|et|and|feat\.?|ft\.?|featuring|x)\s|&/iu', $answer) ?: [];
+        $guesses = array_values(array_unique(array_filter(
+            array_map(self::normalize(...), [$answer, ...$pieces]),
+            static fn (string $g) => mb_strlen($g) >= 2,
+        )));
+        if ([] === $guesses) {
+            return [];
         }
-        $title = (string) preg_replace('/\s*[(\[].*?[)\]]\s*/u', ' ', $track['title']); // « (feat. …) », « [Remix] »
-        foreach ([$title, $track['title'], $track['artist']] as $target) {
+        $found = [];
+        foreach (self::parts($track) as $part) {
+            $targets = [$part['label']];
+            if (!$part['artist']) {
+                $targets[] = (string) preg_replace('/\s*[(\[].*?[)\]]\s*/u', ' ', $part['label']); // « (feat. …) », « [Remix] »
+            }
+            foreach ($guesses as $guess) {
+                if (self::close($guess, $targets, $part['artist'])) {
+                    $found[] = $part['key'];
+                    break;
+                }
+            }
+        }
+
+        return $found;
+    }
+
+    /** @param list<string> $targets */
+    private static function close(string $guess, array $targets, bool $artist): bool
+    {
+        foreach ($targets as $target) {
             $target = self::normalize($target);
             $len = mb_strlen($target);
             if ($len < 2) {
@@ -409,8 +497,16 @@ class BlindTestManager
             }
             if ($guess === $target
                 || ($len >= 4 && str_contains(' '.$guess.' ', ' '.$target.' '))
-                || (mb_strlen($guess) >= 4 && str_contains($target, $guess) && mb_strlen($guess) * 2 >= $len)
+                // Un morceau du titre ; pour un artiste, seulement la fin du nom (« Del Rio », pas le prénom seul).
+                || (mb_strlen($guess) >= 4 && mb_strlen($guess) * 2 >= $len && ($artist ? str_ends_with($target, ' '.$guess) : str_contains($target, $guess)))
                 || ($len >= 5 && \strlen($guess) <= 255 && \strlen($target) <= 255 && levenshtein($guess, $target) <= max(1, intdiv($len, 5)))) {
+                return true;
+            }
+            // Un artiste peut être donné par son seul nom de famille : « Goldman », « Bruno Mars » → « Mars ».
+            $words = explode(' ', $target);
+            $last = end($words);
+            if ($artist && \count($words) > 1 && mb_strlen($last) >= 4
+                && ($guess === $last || (mb_strlen($last) >= 6 && levenshtein($guess, $last) <= 1))) {
                 return true;
             }
         }
@@ -433,42 +529,45 @@ class BlindTestManager
     }
 
     /**
-     * L'équipe a-t-elle trouvé l'extrait n°$t ? Correction de l'arbitre, sinon détection automatique dans les listes.
+     * Ce que l'équipe a trouvé pour l'extrait n°$t : pour chaque partie (titre, artistes), trouvée ou non (correction de
+     * l'arbitre, sinon détection automatique dans les listes), les joueurs qui l'ont donnée, et le total de points.
      *
      * @param array<string, mixed> $manche
+     *
+     * @return array{found: array<string, bool>, finders: array<string, list<array{name: string, answer: string}>>, corrected: array<string, bool>, points: int}
      */
-    private function isFound(Round $round, array $manche, int $t, Team $team): bool
+    private function judge(Round $round, array $manche, int $t, Team $team): array
     {
-        $mark = $manche['marks'][(string) $t][(string) $team->getId()] ?? null;
-        if (null !== $mark) {
-            return (bool) $mark;
-        }
         $track = $this->findTrack($manche['tracks'][$t]);
-
-        return null !== $track && [] !== $this->finders($round, $manche, $track, $team);
-    }
-
-    /**
-     * Joueurs de l'équipe dont la liste contient l'extrait, avec la ligne reconnue.
-     *
-     * @param array<string, mixed>                 $manche
-     * @param array{title: string, artist: string} $track
-     *
-     * @return list<array{name: string, answer: string}>
-     */
-    private function finders(Round $round, array $manche, array $track, Team $team): array
-    {
-        $finders = [];
+        if (null === $track) {
+            return ['found' => [], 'finders' => [], 'corrected' => [], 'points' => 0];
+        }
+        $marks = $manche['marks'][(string) $t][(string) $team->getId()] ?? [];
+        $marks = \is_array($marks) ? $marks : [];
+        $result = ['found' => [], 'finders' => [], 'corrected' => [], 'points' => 0];
+        $parts = self::parts($track);
+        foreach ($parts as $part) {
+            $result['finders'][$part['key']] = [];
+        }
         foreach ($round->getLineup($team) as $p) {
+            $seen = [];
             foreach ($manche['answers'][(string) $p->getPlayer()->getId()] ?? [] as $answer) {
-                if (self::matches($answer, $track)) {
-                    $finders[] = ['name' => $p->getPlayer()->getName(), 'answer' => $answer];
-                    break;
+                foreach (self::partsFound($answer, $track) as $key) {
+                    if (!isset($seen[$key])) {
+                        $seen[$key] = true;
+                        $result['finders'][$key][] = ['name' => $p->getPlayer()->getName(), 'answer' => $answer];
+                    }
                 }
             }
         }
+        foreach ($parts as $part) {
+            $key = $part['key'];
+            $result['corrected'][$key] = isset($marks[$key]);
+            $result['found'][$key] = isset($marks[$key]) ? (bool) $marks[$key] : [] !== $result['finders'][$key];
+            $result['points'] += (int) $result['found'][$key];
+        }
 
-        return $finders;
+        return $result;
     }
 
     /** Une équipe a-t-elle déjà gagné la majorité des manches prévues ? (la suivante ne rapporte plus que des points bonus) */

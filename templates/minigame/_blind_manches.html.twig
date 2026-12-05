@@ -12,7 +12,7 @@
                 {% set cls = w is null ? 'is-draw' : 'is-won' %}
                 {% set txt = w is null ? 'nulle' : w.emoji ~ ' ' ~ w.name %}
             {% endif %}
-            <li class="{{ cls }}" {% if w %}style="--team: {{ w.color }}"{% endif %}><small>Manche {{ i }}{{ h.bonus ? ' 🎁' : '' }}</small><b>{{ txt }}</b><span>{% for t in game.teams %}{{ not loop.first ? ' – ' : '' }}{{ h.found[t.id] ?? 0 }}{% endfor %}</span></li>
+            <li class="{{ cls }}" {% if w %}style="--team: {{ w.color }}"{% endif %}><small>Manche {{ i }}{{ h.bonus ? ' 🎁' : '' }}</small><b>{{ txt }}</b><span>{% for t in game.teams %}{{ not loop.first ? ' – ' : '' }}{{ h.points[t.id] ?? 0 }}{% endfor %}</span></li>
         {% else %}
             <li class="{{ live ? 'is-live' : 'is-next' }}"><small>Manche {{ i }}</small><b>{{ live ? 'en cours' : 'à venir' }}</b></li>
         {% endif %}

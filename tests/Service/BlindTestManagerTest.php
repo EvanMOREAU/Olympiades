@@ -99,7 +99,7 @@ class BlindTestManagerTest extends DatabaseTestCase
         return array_map(fn (string $id) => $this->blind->findTrack($id), $manche['tracks']);
     }
 
-    /** Joue une manche où l'équipe $winner retrouve $good extraits et l'autre $bad. */
+    /** Joue une manche où l'équipe $winner donne $good titres (1 point chacun) et l'autre $bad artistes. */
     private function playManche(Round $round, Team $winner, int $good, int $bad): void
     {
         $this->blind->startManche($round);
@@ -108,7 +108,7 @@ class BlindTestManagerTest extends DatabaseTestCase
         [$a, $b] = $this->teams($round);
         $loser = $winner === $a ? $b : $a;
         $this->blind->submitAnswers($round, $this->firstPlayer($round, $winner), implode("\n", array_column(\array_slice($tracks, 0, $good), 'title')));
-        $this->blind->submitAnswers($round, $this->firstPlayer($round, $loser), implode("\n", array_column(\array_slice($tracks, 0, $bad), 'artist')));
+        $this->blind->submitAnswers($round, $this->firstPlayer($round, $loser), implode("\n", array_map(static fn (array $t) => $t['artists'][0], \array_slice($tracks, 0, $bad))));
         $this->blind->startReveal($round);
         for ($i = 0; $i < \count($tracks); ++$i) {
             $this->blind->revealNext($round);
@@ -182,14 +182,18 @@ class BlindTestManagerTest extends DatabaseTestCase
         $this->blind->startReveal($round);
 
         $first = $this->blind->view($round)['tracks'][0];
-        self::assertTrue($first['found'][$a->getId()]);
-        self::assertFalse($first['found'][$b->getId()]);
+        self::assertTrue($first['found'][$a->getId()]['t']);
+        self::assertFalse($first['found'][$b->getId()]['t']);
+        self::assertSame(1, $first['points'][$a->getId()]);
 
-        $this->blind->mark($round, $b, 0, true);
-        self::assertTrue($this->blind->view($round)['tracks'][0]['found'][$b->getId()]);
+        $this->blind->mark($round, $b, 0, 'a0', true);
+        $first = $this->blind->view($round)['tracks'][0];
+        self::assertTrue($first['found'][$b->getId()]['a0']);
+        self::assertTrue($first['corrected'][$b->getId()]['a0']);
+        self::assertSame(1, $first['points'][$b->getId()]);
 
         $this->expectException(GameException::class);
-        $this->blind->mark($round, $b, 5, true); // pas encore révélée
+        $this->blind->mark($round, $b, 5, 't', true); // pas encore révélée
     }
 
     public function testTheTeamThatRemembersMoreWinsTheMancheAndExtractsNeverRepeat(): void
@@ -201,7 +205,7 @@ class BlindTestManagerTest extends DatabaseTestCase
         $view = $this->blind->view($round);
         self::assertSame('done', $view['manche']['phase']);
         self::assertSame(1, $view['wins'][$a->getId()]);
-        self::assertSame(['n' => 1, 'winner' => $a->getId(), 'found' => [(string) $a->getId() => 4, (string) $b->getId() => 2], 'bonus' => false], $view['history'][0]);
+        self::assertSame(['n' => 1, 'winner' => $a->getId(), 'points' => [(string) $a->getId() => 4, (string) $b->getId() => 2], 'bonus' => false], $view['history'][0]);
         self::assertSame(1, $round->getMiniScore($a));
 
         $first = $round->getBlind()['manches'][0]['tracks'];
@@ -257,6 +261,67 @@ class BlindTestManagerTest extends DatabaseTestCase
 
         $this->expectException(GameException::class);
         $this->rounds->adjust($round, $a, 1);
+    }
+
+    public function testTitleAndEachArtistAreWorthOnePoint(): void
+    {
+        $id = 'zz-test Alpha Romeo, Bravo Charlie et Delta Echo - Foxtrot Tango.mp3';
+        file_put_contents(self::DIR.'/'.$id, 'x');
+        $this->created[] = self::DIR.'/'.$id;
+        $round = $this->playingRound();
+        [$a, $b] = $this->teams($round);
+        $this->blind->startManche($round);
+        $state = $round->getState();
+        $state['blind']['manches'][0]['tracks'][0] = $id;
+        $round->setState($state);
+        $this->em->flush();
+        $this->listenAll($round);
+
+        // Équipe A : tout, réparti entre deux joueurs (le titre donné deux fois ne compte qu'une fois).
+        $this->blind->submitAnswers($round, $round->getLineup($a)[0]->getPlayer(), "Delta Echo - Foxtrot Tango\nRomeo");
+        $this->blind->submitAnswers($round, $round->getLineup($a)[1]->getPlayer(), "foxtrot tango par Bravo Charlie");
+        // Équipe B : le titre seulement.
+        $this->blind->submitAnswers($round, $round->getLineup($b)[0]->getPlayer(), 'Foxtrott Tango');
+        $this->blind->startReveal($round);
+
+        $track = $this->blind->view($round)['tracks'][0];
+        self::assertSame(4, $track['max']);
+        self::assertSame(['t', 'a0', 'a1', 'a2'], array_column($track['parts'], 'key'));
+        self::assertSame(4, $track['points'][$a->getId()]);
+        self::assertSame(1, $track['points'][$b->getId()]);
+        self::assertCount(2, $track['finders'][$a->getId()]['t']);
+
+        $this->blind->mark($round, $b, 0, 'a1', true);
+        $this->blind->mark($round, $a, 0, 't', false);
+        $view = $this->blind->view($round);
+        self::assertSame(3, $view['tracks'][0]['points'][$a->getId()]);
+        self::assertSame(2, $view['tracks'][0]['points'][$b->getId()]);
+        self::assertSame(3, $view['score'][$a->getId()]);
+
+        $this->expectException(GameException::class);
+        $this->blind->mark($round, $a, 0, 'a3', true); // pas de 4e artiste
+    }
+
+    public function testArtistsAreSplitFromTheFileName(): void
+    {
+        self::assertSame(['Gala', 'Molella', 'Phil Jay'], BlindTestManager::splitArtists('Gala, Molella et Phil Jay'));
+        self::assertSame(['Mark Ronson', 'Bruno Mars'], BlindTestManager::splitArtists('Mark Ronson feat. Bruno Mars'));
+        self::assertSame(['Beyoncé', 'JAY-Z'], BlindTestManager::splitArtists('Beyoncé & JAY-Z'));
+        self::assertSame(['Ray Parker Jr.'], BlindTestManager::splitArtists('Ray Parker Jr.'));
+        self::assertSame(['Jean-Jacques Goldman'], BlindTestManager::splitArtists('Jean-Jacques Goldman'));
+    }
+
+    public function testEachPartOfAnAnswerIsRecognised(): void
+    {
+        $track = ['title' => 'Uptown Funk', 'artist' => 'Mark Ronson et Bruno Mars'];
+
+        self::assertSame(['t', 'a0', 'a1'], BlindTestManager::partsFound('Uptown Funk - Mark Ronson, Bruno Mars', $track));
+        self::assertSame(['t', 'a1'], BlindTestManager::partsFound('uptown funk de bruno mars', $track));
+        self::assertSame(['a1'], BlindTestManager::partsFound('Mars', $track), 'Le nom de famille seul suffit.');
+        self::assertSame(['a0'], BlindTestManager::partsFound('Mark Ronson', $track));
+        self::assertSame([], BlindTestManager::partsFound('Bruno', $track));
+        self::assertSame(['a0'], BlindTestManager::partsFound('Goldman', ['title' => 'Je te donne', 'artist' => 'Jean-Jacques Goldman et Michael Jones']));
+        self::assertSame(['t'], BlindTestManager::partsFound('Libérée délivrée', ['title' => 'Libérée, délivrée', 'artist' => 'Anaïs Delva']));
     }
 
     public function testMatching(): void
